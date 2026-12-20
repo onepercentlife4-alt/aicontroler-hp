@@ -107,7 +107,7 @@ label.k{font-size:13px;color:var(--mut);display:block;margin:0 0 6px}
 .ms{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-top:1px solid var(--line)}
 .ms button{min-height:40px;background:rgba(34,211,238,.06);border:0;color:var(--cy);cursor:pointer;display:grid;place-items:center}.ms button+button{border-left:1px solid var(--line)}
 .ms button:hover{background:rgba(34,211,238,.18)}.ms button:active{background:rgba(34,211,238,.3)}
-.lvr{display:flex;flex-direction:column;gap:10px}.lvr:empty{display:none}.lvi{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 8px}.lvi label{grid-column:1/-1;font-size:13px;font-weight:600;color:var(--hi)}.lvi .hint{grid-column:1/-1}.lvi .hint:empty{display:none}
+.lvp{display:flex;flex-wrap:wrap;gap:6px}.lvp:empty,#fvLvStat:empty{display:none}.lvp button{min-height:40px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:#E0E7FF;font:600 13px Inter,sans-serif;cursor:pointer}.lvp button:hover{border-color:var(--pu)}.lvp button[aria-pressed=true]{background:linear-gradient(135deg,rgba(139,92,246,.55),rgba(59,130,246,.45));border-color:rgba(167,139,250,.8);color:#fff}
 .fvs .ms{flex:none;border:1px solid var(--line);border-radius:10px;overflow:hidden}
 .empty{border:1px dashed rgba(129,140,248,.35);border-radius:14px;padding:clamp(18px,3vw,36px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:24px;align-items:center}
 @media(max-width:700px){.empty{grid-template-columns:minmax(0,1fr)}}
@@ -216,10 +216,16 @@ label.k{font-size:13px;color:var(--mut);display:block;margin:0 0 6px}
     </div>
     <div class="auto qc" id="lvBox">
       <div class="autoh"><span class="k" style="margin:0">Komentar LIVE</span><span class="apill" id="lvTarget">belum ada HP</span></div>
-      <p class="hint">Khusus saat HP sedang menonton LIVE TikTok. Semua HP yang dicentang muncul di sini. Tulis komentar di baris HP-nya, lalu Kirim.</p>
-      <div class="lvr" id="lvRows"></div>
+      <p class="hint">Khusus saat HP sedang menonton LIVE TikTok. Pilih HP, tulis komentar atau klik template, lalu Kirim.</p>
+      <div class="lvp" id="lvPick" role="group" aria-label="HP pengirim"></div>
       <p class="hint" id="lvNone">Centang HP yang layarnya sudah hidup di dinding layar.</p>
+      <div class="row"><input id="lvTxt" maxlength="150" autocomplete="off" aria-label="Komentar LIVE" placeholder="Tulis komentar LIVE"></div>
+      <button class="btn pri" id="lvGo" type="button">Kirim</button>
+      <p class="hint" id="lvStat" aria-live="polite">Belum ada komentar LIVE dikirim.</p>
       <label class="sync" for="lvSend"><input type="checkbox" id="lvSend" checked>Langsung kirim</label>
+      <div class="k" style="margin:0">Template LIVE</div>
+      <div class="qcl" id="lvList"></div>
+      <div class="row"><input id="lvNew" maxlength="150" autocomplete="off" aria-label="Template LIVE baru" placeholder="Tulis template LIVE baru"><button class="btn" id="lvAdd" type="button">Simpan</button></div>
     </div>
     <div class="auto" id="manBox">
       <div class="autoh"><span class="k" style="margin:0">Scroll manual</span></div>
@@ -378,6 +384,7 @@ label.k{font-size:13px;color:var(--mut);display:block;margin:0 0 6px}
         <div class="k" style="margin:0">Komentar LIVE</div>
         <div class="row"><input id="fvLvTxt" maxlength="150" autocomplete="off" aria-label="Komentar LIVE" placeholder="Tulis komentar LIVE"><button class="btn pri" id="fvLvGo" type="button">Kirim ke LIVE</button></div>
         <p class="hint" id="fvLvStat" aria-live="polite"></p>
+        <div class="qcl" id="fvLvList"></div>
       </div>
       <div class="fvqc">
         <div class="k" style="margin:0">Komentar cepat <span id="fvQcPos"></span></div>
@@ -509,7 +516,7 @@ function recover(t,why){
   B("layar bermasalah ("+why+"), mencoba lagi dengan kualitas lebih ringan ("+t.fails.length+"/"+(MAX_FAIL-1)+")",t);
   kt(t,"conn","Gambar belum masuk, mencoba lagi ("+t.fails.length+"/"+(MAX_FAIL-1)+")\u2026");
   let g=t.mgen;t.rt=setTimeout(()=>{t.mgen===g&&t.adb&&Nr(()=>t.mgen===g?nn(t):Promise.resolve())},1e3*t.fails.length)}
-var LIVEMSG="HP sedang membuka LIVE. Pakai kotak Komentar LIVE.";
+var LVTYPED="Komentar sudah diketik, belum dikirim. Periksa di layar HP, lalu tekan tombol kirim di sana.",LIVEMSG="HP sedang membuka LIVE. Pakai kotak Komentar LIVE.";
 /* Komentar LIVE: layar LIVE terus bergerak, jadi uiautomator tidak bisa membacanya.
    Posisi kolom "Ketik..." dan tombol kirim dihitung dari tepi bilah navigasi dan keyboard. */
 async function liveInfo(t){
@@ -528,42 +535,50 @@ async function liveComment(t,text,send){
     if(!i.live)return"LIVE tertutup sebelum komentar diketik.";
     if(!i.kb)return"Kolom Ketik tidak terbuka. Mungkin komentar dimatikan host, atau ada jendela lain yang menutupi."}
   Mr([t],text,!1);await We(1200);
-  if(!send)return"Komentar sudah diketik, belum dikirim. Periksa di layar HP, lalu tekan tombol kirim di sana.";
+  if(!send)return LVTYPED;
   i=await liveInfo(t);
   if(!i.live||!i.kb||!i.ime)return"Keyboard tertutup sebelum komentar dikirim. Cek layar HP.";
   await en(t,{x:Math.round(i.W-25*i.dp),y:Math.round(i.ime-32*i.dp)});
   i=await liveWait(t,!1,4);
   return i.kb?"Tombol kirim sudah ditekan, tapi kolom ketik masih terbuka. Cek di layar HP apakah komentarnya sudah muncul.":""}
-async function liveRun(t,el,btn,say){
+/* t dikunci saat Kirim ditekan, jadi mengganti HP di tengah proses tidak memindahkan komentar. */
+async function liveRun(t,el,say){
   let text=el.value.trim().slice(0,150);
-  if(!text){say("Tulis komentarnya dulu.");el.focus();return}
-  if(!t?.adb||!t.client){say("Layar HP ini belum hidup. Tunggu sebentar lalu coba lagi.");return}
-  if(Ir.has(t.serial)){say("Masih memproses komentar sebelumnya.");return}
-  Ir.add(t.serial);btn.disabled=!0;say("Menulis di LIVE\u2026");
-  try{let m=await liveComment(t,text,h("lvSend").checked);
-    say(m||`Terkirim: "${text}"`);B(m?`komentar LIVE: ${m}`:`komentar LIVE terkirim: ${text}`,t);
-    if(!m&&el.value.trim().slice(0,150)===text)el.value=""}
-  catch(d){say(`Gagal (${De(d)})`);B("komentar LIVE gagal: "+De(d),t)}
-  finally{Ir.delete(t.serial);btn.disabled=!1}}
-/* Satu baris per HP yang dicentang. Baris dipakai ulang supaya tulisan tidak hilang saat status HP berubah. */
-var LVR=new Map;
+  if(!text){say("Tulis komentarnya dulu, atau klik template.");el.focus();return}
+  if(!t){say("Pilih HP pengirimnya dulu.");return}
+  let tell=m=>say(`${t.name}: ${m}`);
+  if(!t.adb||!t.client){tell("layar belum hidup. Tunggu sebentar lalu coba lagi.");return}
+  if(Ir.has(t.serial)){tell("masih memproses komentar sebelumnya.");return}
+  Ir.add(t.serial);el.value="";tell("menulis di LIVE\u2026");let ok=!1;
+  try{let m=await liveComment(t,text,h("lvSend").checked);ok=!m||m===LVTYPED;
+    tell(m||`terkirim: "${text}"`);B(m?`komentar LIVE: ${m}`:`komentar LIVE terkirim: ${text}`,t)}
+  catch(d){tell(`gagal (${De(d)})`);B("komentar LIVE gagal: "+De(d),t)}
+  finally{Ir.delete(t.serial);!ok&&!el.value&&(el.value=text)}}
+var lvSel="";
+function liveTarget(){let t=te.get(lvSel);return t&&t.sel&&t.adb&&t.state!=="off"?t:void 0}
 function liveRows(){
-  for(let[k,r]of LVR)te.get(k)!==r.t&&(r.el.remove(),LVR.delete(k));
-  let n=0;
-  for(let t of te.values()){
-    let r=LVR.get(t.serial);
-    if(!r){
-      let el=document.createElement("div"),lb=document.createElement("label"),i=document.createElement("input"),b=document.createElement("button"),st=document.createElement("p");
-      el.className="lvi";i.id="lv_"+t.serial;lb.htmlFor=i.id;i.maxLength=150;i.autocomplete="off";i.placeholder="Komentar LIVE";b.type="button";b.className="btn pri";b.textContent="Kirim";st.className="hint";st.setAttribute("aria-live","polite");
-      let go=()=>liveRun(t,i,b,m=>{st.textContent=m});
-      b.addEventListener("click",go);i.addEventListener("keydown",e=>{e.key==="Enter"&&!e.isComposing&&go()});
-      el.append(lb,i,b,st);h("lvRows").append(el);r={t,el,lb,b};LVR.set(t.serial,r)}
-    r.lb.textContent=t.name;r.b.setAttribute("aria-label","Kirim ke LIVE dari "+t.name);
-    let on=t.sel&&!!t.adb&&t.state!=="off";r.el.hidden=!on;on&&n++}
-  h("lvNone").hidden=n>0;h("lvTarget").textContent=n?`sasaran: ${n} HP`:"belum ada HP";h("lvTarget").classList.toggle("on",n>0)}
+  let l=et();
+  /* HP yang sedang disentuh tidak mengubah pilihan; pilihan hanya pindah kalau HP-nya hilang. */
+  if(!liveTarget())lvSel=l[0]?.serial||"";
+  let box=h("lvPick"),foc=box.contains(document.activeElement)?document.activeElement.dataset.s:void 0;
+  box.replaceChildren(...l.map(t=>{let b=document.createElement("button");b.type="button";b.dataset.s=t.serial;b.textContent=t.name;b.setAttribute("aria-pressed",String(t.serial===lvSel));b.addEventListener("click",()=>{lvSel=t.serial;liveRows()});return b}));
+  if(foc)for(let b of box.children)b.dataset.s===foc&&b.focus();
+  let t=liveTarget();
+  h("lvNone").hidden=!!t;h("lvTarget").textContent=t?`kirim dari ${t.name}`:"belum ada HP";h("lvTarget").classList.toggle("on",!!t)}
 function liveInit(){
-  let i=h("fvLvTxt"),b=h("fvLvGo"),go=()=>liveRun(Ce,i,b,m=>{h("fvLvStat").textContent=m});
-  b.addEventListener("click",go);i.addEventListener("keydown",e=>{e.key==="Enter"&&!e.isComposing&&go()})}
+  let tpl=["Halo kak","Semangat live-nya kak","Salam kenal semuanya"];
+  try{let v=JSON.parse(localStorage.getItem("dp.lvtpl")||"null");Array.isArray(v)&&(tpl=v.filter(x=>typeof x=="string").slice(0,30))}catch{}
+  let say=m=>{h("lvStat").textContent=m},fvSay=m=>{h("fvLvStat").textContent=m},save=()=>{try{localStorage.setItem("dp.lvtpl",JSON.stringify(tpl))}catch{}};
+  let items=(inp,del)=>tpl.map((x,n)=>{
+    let d=document.createElement("div"),b=document.createElement("button");d.className="qci";b.type="button";b.className="use";b.textContent=x;
+    b.addEventListener("click",()=>{h(inp).value=x;h(inp).focus()});d.append(b);
+    if(del){let r=document.createElement("button");r.type="button";r.className="del";r.textContent="\u2715";r.setAttribute("aria-label","Hapus template: "+x);r.addEventListener("click",()=>{tpl.splice(n,1);save();draw()});d.append(r)}
+    return d});
+  let draw=()=>{h("lvList").replaceChildren(...items("lvTxt",!0));h("fvLvList").replaceChildren(...items("fvLvTxt",!1))};
+  let add=()=>{let i=h("lvNew"),x=i.value.trim().slice(0,150);if(!x)return;if(tpl.includes(x)){say("Template itu sudah ada.");return}if(tpl.length>=30){say("Maksimal 30 template.");return}tpl.push(x);i.value="";save();draw()};
+  let on=(i,b,f)=>{h(b).addEventListener("click",f);h(i).addEventListener("keydown",e=>{e.key==="Enter"&&!e.isComposing&&f()})};
+  on("lvTxt","lvGo",()=>liveRun(liveTarget(),h("lvTxt"),say));on("fvLvTxt","fvLvGo",()=>liveRun(Ce,h("fvLvTxt"),fvSay));on("lvNew","lvAdd",add);
+  draw();liveRows()}
 /* Scroll manual: arah = arah jari (up = isi turun / video berikutnya). Satu HP hanya satu geseran dalam satu waktu. */
 async function swipeLock(t,f){if(t.swiping)return!1;t.swiping=!0;try{return await f()}finally{t.swiping=!1}}
 var MLEN={full:[.75,.27,0],half:[.68,.34,220],small:[.56,.42,220]};
