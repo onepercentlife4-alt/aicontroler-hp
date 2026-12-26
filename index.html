@@ -224,6 +224,7 @@ label.k{font-size:13px;color:var(--mut);display:block;margin:0 0 6px}
     <div class="target" id="tgt1">Belum ada HP dipilih. Centang HP di dinding layar.</div>
     <section class="cat-panel" id="pComments" role="tabpanel" aria-labelledby="tComments" tabindex="0">
       <h2 class="cat-title">Komentar TikTok</h2>
+      <div class="row"><button class="btn pri" id="openTikTok" type="button">Buka TikTok</button></div>
     </section>
     <section class="cat-panel" id="pNavigation" role="tabpanel" aria-labelledby="tNavigation" tabindex="0" hidden>
       <h2 class="cat-title">Pindah LIVE/VT</h2>
@@ -741,6 +742,10 @@ function liveInit(){
   try{let v=JSON.parse(localStorage.getItem("dp.lvdelay")||"null");Array.isArray(v)&&(h("lvMin").value=v[0],h("lvMax").value=v[1])}catch{}on("fvLvTxt","fvLvGo",()=>liveRun(Ce?[Ce]:[],h("fvLvTxt"),fvSay));on("lvNew","lvAdd",add);
   categoryInit();navInit();draw();liveRows()}
 function categoryInit(){
+  let actionIndex=vd.findIndex(action=>action.label==="Buka TikTok");
+  if(actionIndex<0)throw new Error("Aksi Buka TikTok tidak ditemukan.");
+  let openTikTok=vd.splice(actionIndex,1)[0];
+  h("openTikTok").addEventListener("click",()=>uc(openTikTok.run(),openTikTok.label));
   let move=(id,panel)=>{let node=h(id);node&&panel.append(node)};
   move("lvBox",h("pComments"));
   move("navBox",h("pNavigation"));
