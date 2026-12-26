@@ -3,23 +3,57 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>DIENG Panda Control</title>
+<title>SADEAN INNOVATION</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 /* VOICE: ruang kendali farm HP — tenang, siaga, padat informasi
    IDEA: dinding monitor CCTV: setiap HP satu layar hidup dengan lampu status
    PICTURE: grid layar HP live (scrcpy) yang bisa disentuh langsung
-   COLOUR+TYPE: navy malam DIENG, aksen ungu/biru/cyan; Space Grotesk + Inter
+   COLOUR+TYPE: navy malam dengan aksen biru/cyan logo; Space Grotesk + Inter
    LAYOUT: bar atas, dinding layar kiri, panel aksi massal kanan; menumpuk di bawah 1000px */
-:root{color-scheme:dark;--bg:#050816;--ink:#C7D2FE;--hi:#F1F5FF;--mut:#8B97C4;--dim:#6B7AA6;--cy:#22D3EE;--pu:#8B5CF6;--bl:#3B82F6;--pk:#EC4899;--ye:#FACC15;--ok:#34D399;--line:rgba(129,140,248,.22)}
+:root{color-scheme:dark;--bg:#050816;--ink:#C7D2FE;--hi:#F1F5FF;--mut:#8B97C4;--dim:#6B7AA6;--cy:#22D3EE;--pu:#168BFF;--bl:#0877F9;--pk:#EC4899;--ye:#FACC15;--ok:#34D399;--line:rgba(74,168,255,.24)}
+[data-theme=light]{color-scheme:light;--bg:#F2F7FC;--ink:#23354A;--hi:#10243A;--mut:#536B83;--dim:#71869A;--cy:#008DAA;--pu:#0877D8;--bl:#0869C9;--line:rgba(31,102,158,.22)}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 body{margin:0;min-height:100vh;background:radial-gradient(1100px 520px at 90% -8%,rgba(139,92,246,.28),transparent 60%),radial-gradient(900px 480px at -5% 40%,rgba(34,211,238,.10),transparent 60%),var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
 h1,h2,.num{font-family:'Space Grotesk',Inter,sans-serif}
+[data-theme=light]{background:radial-gradient(1100px 520px at 90% -8%,rgba(8,119,216,.12),transparent 60%),radial-gradient(900px 480px at -5% 40%,rgba(0,169,198,.09),transparent 60%),var(--bg)}
+[data-theme=light] .p{background:linear-gradient(180deg,rgba(255,255,255,.96),rgba(232,242,250,.96));box-shadow:0 14px 34px -24px rgba(27,70,105,.28)}
+[data-theme=light] .btn{background:rgba(255,255,255,.82);border-color:var(--line);color:var(--ink)}
+[data-theme=light] .btn:hover{background:rgba(8,119,216,.10)}
+[data-theme=light] .btn.pri{background:linear-gradient(135deg,#0877D8,#00A9C6);border-color:rgba(8,119,216,.5);color:#fff;box-shadow:0 4px 14px rgba(8,119,216,.2)}
+[data-theme=light] input,[data-theme=light] select,[data-theme=light] textarea{background:#fff;color:var(--hi);border-color:var(--line)}
+[data-theme=light] .tile{background:#E5EFF7}
+[data-theme=light] .auto{background:rgba(0,169,198,.055);border-color:rgba(0,141,170,.25)}
+[data-theme=light] .qc{background:rgba(8,119,216,.045);border-color:rgba(8,119,216,.22)}
+[data-theme=light] .sync{color:var(--ink);background:rgba(255,255,255,.72)}
+[data-theme=light] .sync.on{color:var(--hi);border-color:var(--cy)}
+[data-theme=light] .qci .use,[data-theme=light] .lvp button{background:#fff;color:var(--ink)}
+[data-theme=light] .tf button{color:#31516D}
+[data-theme=light] .ms button{background:rgba(0,141,170,.08);color:#007B98}
+[data-theme=light] .apill{background:rgba(8,119,216,.08)}
+[data-theme=light] .adbbar code,[data-theme=light] .res details{background:#fff}
+[data-theme=light] .scr .msg{background:rgba(255,255,255,.88)}
+[data-theme=light] .catnav button{color:#315B7D;background:rgba(8,119,216,.04)}
+[data-theme=light] .catnav button:hover{background:rgba(0,169,198,.12);color:#123E63}
+[data-theme=light] .catnav button[aria-selected=true]{background:linear-gradient(135deg,rgba(8,119,216,.20),rgba(0,169,198,.16));color:#075B9D;border-color:rgba(0,141,170,.48)}
+[data-theme=light] .catnav button{border-color:transparent}
+[data-theme=light] .catnav button[aria-selected=true]{border-color:rgba(0,141,170,.48)}
+[data-theme=light] .warnbar{color:#803755}
+[data-theme=light] .adbbar b{color:var(--hi)}
+[data-theme=light] .empty svg rect:first-of-type{fill:#D6E6F2}
+[data-theme=light] .empty svg g[fill="#050816"]{fill:#EAF3F9}
+[data-theme=light] .logo{box-shadow:0 0 18px rgba(0,169,198,.25)}
+[data-theme=light] .theme-toggle{background:rgba(8,119,216,.08);color:#075B9D;border-color:rgba(8,119,216,.28)}
+[data-theme=light] .brand-name{color:#10243A!important}
+.brand-name{font:700 18px/1.2 'Space Grotesk',Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase}
+.brand-name span{background:linear-gradient(90deg,#22D3EE,#168BFF);-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:600}
+.theme-toggle{border-color:rgba(34,211,238,.42);color:#B8F6FF}
+.catnav button[aria-selected=true]{background:linear-gradient(135deg,rgba(8,119,216,.45),rgba(0,197,220,.28));color:#E8FBFF;border-color:rgba(34,211,238,.65)}
 .p{background:linear-gradient(180deg,rgba(30,41,82,.55),rgba(12,17,40,.6));border:1px solid var(--line);border-radius:16px;box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 24px 48px -24px rgba(0,0,0,.8)}
 .btn{min-height:44px;padding:0 14px;border-radius:10px;border:1px solid rgba(129,140,248,.35);background:rgba(255,255,255,.05);color:#E0E7FF;font:600 13px Inter,sans-serif;cursor:pointer;display:inline-flex;align-items:center;gap:8px;justify-content:center;white-space:nowrap}
 .btn:hover{background:rgba(139,92,246,.2)}.btn:disabled{opacity:.45;cursor:not-allowed}
-.btn.pri{background:linear-gradient(135deg,#6D5BF0,#3B82F6);border-color:rgba(167,139,250,.7);color:#fff;box-shadow:0 0 18px rgba(139,92,246,.45)}
+.btn.pri{background:linear-gradient(135deg,#0877D8,#00A9C6);border-color:rgba(34,211,238,.55);color:#fff;box-shadow:0 0 16px rgba(8,119,216,.28)}
 .btn.warn{border-color:rgba(236,72,153,.5);color:#FBCFE8}
 button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:2px solid var(--cy);outline-offset:2px}
 input,select,textarea{font:16px Inter,sans-serif;color:var(--hi);background:rgba(5,8,22,.7);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px;width:100%}
@@ -52,8 +86,8 @@ label.k{font-size:13px;color:var(--mut);display:block;margin:0 0 6px}
 </style>
 <header class="p hd">
   <div style="display:flex;align-items:center;gap:12px">
-    <div class="logo"><img src="assets/dieng-panda-logo.jpg" alt="Logo DIENG PANDA"></div>
-    <div><h1 style="margin:0;font-size:18px;letter-spacing:.04em;color:#fff">DIENG <span style="color:#A5B4FC;font-weight:500">PANDA</span></h1>
+    <div class="logo"><img src="assets/dieng-panda-logo.jpg" alt="Logo SADEAN INNOVATION"></div>
+    <div><h1 class="brand-name" style="margin:0">SADEAN <span>INNOVATION</span></h1>
     <div style="font-size:12px;color:var(--mut)">Kontrol banyak HP Android lewat USB</div></div>
   </div>
   <div class="stats" aria-live="polite">
@@ -65,6 +99,10 @@ label.k{font-size:13px;color:var(--mut);display:block;margin:0 0 6px}
     <button class="btn pri" id="add" type="button"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 5v14M5 12h14"/></svg>Tambah HP</button>
     <button class="btn ttbtn" id="openTikTok" type="button"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24"><path fill="#25F4EE" d="M15 3h3c.4 2.1 1.7 3.5 4 4v3c-1.5 0-2.9-.5-4-1.3V17a5 5 0 1 1-5-5h1v3h-1a2 2 0 1 0 2 2V3Z"/><path fill="#FE2C55" d="M14 4h3c.5 2 1.8 3.4 4 3.9v2.8c-1.4-.1-2.8-.6-4-1.4V17a5 5 0 1 1-5-5h1v3h-1a2 2 0 1 0 2 2V4Z"/><path fill="#fff" d="M15 3h2v2.1c.7 1.2 1.7 2 3 2.5v2.2c-1.1-.2-2.1-.6-3-1.2V17a5 5 0 1 1-5-5h1v2.5h-1a2.5 2.5 0 1 0 2.5 2.5V3Z"/></svg>Buka TikTok</button>
     <button class="btn" id="reconnect" type="button">Sambungkan semua</button>
+    <button class="btn theme-toggle" id="themeToggle" type="button" aria-label="Ganti ke tema terang" aria-pressed="false">
+      <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>
+      <span id="themeToggleText">Mode terang</span>
+    </button>
     <select id="qual" aria-label="Kualitas layar">
       <option value="hemat">Hemat (480p, 20fps)</option>
       <option value="normal">Normal (720p, 30fps)</option>
@@ -182,8 +220,8 @@ label.k{font-size:13px;color:var(--mut);display:block;margin:0 0 6px}
 @media(max-width:1150px){.side{position:static;max-height:none}}
 .catnav{display:flex;flex-direction:column;gap:4px;padding:2px}
 .catnav button{min-height:38px;padding:6px 7px;border:1px solid transparent;border-radius:9px;background:rgba(255,255,255,.025);color:#A5B4FC;font:600 11px/1.25 Inter,sans-serif;text-align:left;white-space:normal;cursor:pointer}
-.catnav button:hover{background:rgba(139,92,246,.12);color:#fff}
-.catnav button[aria-selected=true]{background:linear-gradient(135deg,rgba(139,92,246,.45),rgba(59,130,246,.35));color:#fff;border-color:rgba(167,139,250,.6)}
+.catnav button:hover{background:rgba(0,169,198,.14);color:#fff}
+.catnav button[aria-selected=true]{background:linear-gradient(135deg,rgba(8,119,216,.45),rgba(0,197,220,.28));color:#E8FBFF;border-color:rgba(34,211,238,.65)}
 .catbody{min-width:0;min-height:0;overflow:auto;border-left:1px solid var(--line)}
 .cat-panel{padding:9px;display:flex;flex-direction:column;gap:10px;font-size:12px}
 .cat-panel[hidden]{display:none}
@@ -910,6 +948,17 @@ yuv-canvas/src/YCbCr.js:
    *)
 */
 
+</script>
+<script>
+(()=>{let button=document.getElementById("themeToggle"),label=document.getElementById("themeToggleText"),theme="dark";
+  try{theme=localStorage.getItem("dp.theme")==="light"?"light":"dark"}catch{}
+  let apply=value=>{theme=value==="light"?"light":"dark";document.body.dataset.theme=theme;
+    let light=theme==="light";button.setAttribute("aria-pressed",String(light));
+    button.setAttribute("aria-label",light?"Ganti ke tema gelap":"Ganti ke tema terang");
+    label.textContent=light?"Mode gelap":"Mode terang";
+    try{localStorage.setItem("dp.theme",theme)}catch{}};
+  apply(theme);button.addEventListener("click",()=>apply(theme==="dark"?"light":"dark"))
+})();
 </script>
 </body>
 </html>
