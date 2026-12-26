@@ -38,6 +38,15 @@ label.k{font-size:13px;color:var(--mut);display:block;margin:0 0 6px}
 .stat{display:flex;flex-direction:column;line-height:1.1}.stat b{font:700 22px 'Space Grotesk',sans-serif;color:var(--hi)}.stat span{font-size:12px;color:var(--mut)}
 .acts{display:flex;flex-wrap:wrap;gap:8px;margin-left:auto;align-items:center}
 .acts select{width:auto;min-width:150px}
+.btn.donate{background:linear-gradient(135deg,#F43F5E,#DC2626);border-color:rgba(252,165,165,.7);color:#fff;box-shadow:0 0 16px rgba(239,68,68,.3)}
+.btn.donate:hover{background:linear-gradient(135deg,#FB7185,#EF4444)}
+.donate-dialog{width:min(460px,calc(100vw - 24px));max-height:calc(100dvh - 24px);padding:16px;border:1px solid rgba(129,140,248,.3);border-radius:18px;background:#0C1128;color:var(--ink);box-shadow:0 24px 80px rgba(0,0,0,.65)}
+.donate-dialog::backdrop{background:rgba(3,5,14,.82);backdrop-filter:blur(5px)}
+.donate-head{display:flex;align-items:start;gap:12px;margin-bottom:12px}
+.donate-head h2{margin:0;color:var(--hi);font-size:19px}
+.donate-head p{margin:4px 0 0;color:var(--mut);font-size:13px}
+.donate-close{margin-left:auto;flex:none;width:40px;padding:0}
+.donate-image{display:block;width:auto;max-width:100%;height:auto;max-height:calc(100dvh - 150px);margin:0 auto;border-radius:10px;background:#fff}
 .sync{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line);cursor:pointer;font-size:13px;font-weight:600;color:#E0E7FF}
 .sync input{width:18px;height:18px;min-height:0;accent-color:var(--pu)}
 .sync.on{border-color:var(--cy);box-shadow:0 0 16px rgba(34,211,238,.35);color:#fff}
@@ -62,6 +71,7 @@ label.k{font-size:13px;color:var(--mut);display:block;margin:0 0 6px}
   </div>
   <div class="acts">
     <button class="btn pri" id="add" type="button"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 5v14M5 12h14"/></svg>Tambah HP</button>
+    <button class="btn donate" id="donate" type="button" aria-haspopup="dialog" aria-controls="donateDialog">☕ Donasi kopi</button>
     <button class="btn" id="reconnect" type="button">Sambungkan semua</button>
     <select id="qual" aria-label="Kualitas layar">
       <option value="hemat">Hemat (480p, 20fps)</option>
@@ -94,6 +104,24 @@ label.k{font-size:13px;color:var(--mut);display:block;margin:0 0 6px}
   </div>
 </section>
 <div class="p syncbar" id="syncBar" hidden aria-live="polite"></div>
+<dialog class="donate-dialog" id="donateDialog" aria-labelledby="donateTitle">
+  <div class="donate-head">
+    <div>
+      <h2 id="donateTitle">Donasi kopi untuk pengembang</h2>
+      <p>Dukungan sukarela untuk pengembang — website ini GRATIS.</p>
+    </div>
+    <button class="btn donate-close" id="donateClose" type="button" aria-label="Tutup QR donasi">✕</button>
+  </div>
+  <img class="donate-image" src="assets/donasi-qris.jpg" width="909" height="1280" alt="QRIS donasi kopi untuk pengembang, INNOVA Labs, Sembako">
+</dialog>
+<script>
+{
+  const dialog=document.getElementById("donateDialog");
+  document.getElementById("donate").addEventListener("click",()=>dialog.showModal());
+  document.getElementById("donateClose").addEventListener("click",()=>dialog.close());
+  dialog.addEventListener("click",event=>{if(event.target===dialog)dialog.close()});
+}
+</script>
 
 <style>
 .main{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:14px;align-items:start}

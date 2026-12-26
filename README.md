@@ -6,6 +6,8 @@ Buka https://onepercentlife4-alt.github.io/aicontroler-hp/ di **Google Chrome** 
 2. Tutup program lain yang memakai ADB (scrcpy, Android Studio).
 3. Klik **Tambah HP**, pilih HP, ketuk **Izinkan** di HP.
 
+Website ini gratis digunakan. Jika ingin mendukung pengembang, klik **Donasi kopi** untuk membuka QRIS.
+
 ## Komentar TikTok
 
 Panel **Komentar LIVE & video** mengirim teks atau template yang sama ke semua HP terpilih. TikTok harus terbuka di tiap HP; panel mendeteksi apakah masing-masing sedang berada di LIVE atau video, lalu mencoba mengirim komentar di konteks tersebut. Aktifkan **Kirim langsung** untuk mengirim otomatis, atau matikan untuk mengetik komentar agar bisa diperiksa dan dikirim manual. Hasil dilaporkan per HP; perangkat yang gagal tidak menghentikan perangkat lain.
