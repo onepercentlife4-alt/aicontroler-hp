@@ -96,8 +96,8 @@ label.k{font-size:13px;color:var(--mut);display:block;margin:0 0 6px}
 <div class="p syncbar" id="syncBar" hidden aria-live="polite"></div>
 
 <style>
-.main{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:14px;align-items:start}
-@media(max-width:1000px){.main{grid-template-columns:minmax(0,1fr)}}
+.main{display:grid;grid-template-columns:minmax(0,1fr) 520px;gap:14px;align-items:start}
+@media(max-width:1150px){.main{grid-template-columns:minmax(0,1fr)}}
 .wall{padding:14px}
 .wallbar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-bottom:12px}
 .wallbar h2{margin:0;font-size:17px;color:var(--hi)}
@@ -176,15 +176,23 @@ label.k{font-size:13px;color:var(--mut);display:block;margin:0 0 6px}
 </section>
 
 <style>
-.side{padding:6px;display:flex;flex-direction:column;position:sticky;top:12px;max-height:calc(100vh - 24px)}
-@media(max-width:1000px){.side{position:static;max-height:none}}
-.tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;padding:4px}.tabs button{font-size:13px!important;padding:0 2px}
+.side{padding:8px;display:grid;grid-template-columns:144px minmax(0,1fr);gap:10px;position:sticky;top:12px;max-height:calc(100vh - 24px);min-height:420px}
+@media(max-width:1150px){.side{position:static;max-height:none}}
+.catnav{display:flex;flex-direction:column;gap:5px;padding:2px}
+.catnav button{min-height:44px;padding:8px 10px;border:1px solid transparent;border-radius:10px;background:rgba(255,255,255,.025);color:#A5B4FC;font:600 12px/1.3 Inter,sans-serif;text-align:left;white-space:normal;cursor:pointer}
+.catnav button:hover{background:rgba(139,92,246,.12);color:#fff}
+.catnav button[aria-selected=true]{background:linear-gradient(135deg,rgba(139,92,246,.45),rgba(59,130,246,.35));color:#fff;border-color:rgba(167,139,250,.6)}
+.catbody{min-width:0;min-height:0;overflow:auto;border-left:1px solid var(--line)}
+.cat-panel{padding:12px;display:flex;flex-direction:column;gap:14px}
+.cat-panel[hidden]{display:none}
+.cat-panel>.auto{flex:none}
+.cat-title{margin:0 0 2px;color:var(--hi);font:600 16px 'Space Grotesk',Inter,sans-serif}
+@media(max-width:560px){.side{grid-template-columns:104px minmax(0,1fr);gap:6px;padding:6px}.catnav{gap:4px}.catnav button{padding:7px 6px;font-size:11px}.catbody{max-height:75vh}.cat-panel{padding:9px;gap:11px}}
+.category-source{display:none!important}
 .recdot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#F43F5E;margin-left:6px;vertical-align:middle;animation:blink 1s infinite}
 .recbar{display:flex;align-items:center;gap:10px;padding:12px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.03);font-size:14px}.recbar.on{border-color:rgba(244,63,94,.6);background:rgba(244,63,94,.08);color:#FFE4E6}
 .btn.rec{background:linear-gradient(135deg,#E11D48,#F43F5E);border-color:rgba(251,113,133,.8);color:#fff}
 .mac{display:flex;flex-direction:column;gap:6px}.mi{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px;align-items:center;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:rgba(5,8,22,.5)}.mi b{color:var(--hi);font-weight:600;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mi small{display:block;color:var(--mut);font-size:12px}.mi button{min-height:40px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:#E0E7FF;font:600 13px Inter,sans-serif;cursor:pointer}.mi button.go{border-color:rgba(34,211,238,.5);color:#CFFAFE}.mi button:disabled{opacity:.45;cursor:not-allowed}
-.tabs button{min-height:44px;border-radius:10px;border:1px solid transparent;background:none;color:#A5B4FC;font:600 14px Inter,sans-serif;cursor:pointer}
-.tabs button[aria-selected=true]{background:linear-gradient(135deg,rgba(139,92,246,.45),rgba(59,130,246,.35));color:#fff;border-color:rgba(167,139,250,.6)}
 .pane{padding:12px;overflow:auto;display:flex;flex-direction:column;gap:14px}
 .hint{font-size:13px;color:var(--mut);margin:0}
 .row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1 1 auto}
@@ -202,21 +210,53 @@ label.k{font-size:13px;color:var(--mut);display:block;margin:0 0 6px}
 .log time{color:var(--dim);margin-right:8px}
 .target{font-size:13px;padding:8px 12px;border-radius:10px;background:rgba(139,92,246,.12);border:1px solid rgba(139,92,246,.35)}
 </style>
-<aside class="p side" aria-label="Aksi massal">
-  <div class="tabs" role="tablist">
-    <button role="tab" aria-selected="true" aria-controls="pCmd" id="tCmd" type="button">Massal</button>
-    <button role="tab" aria-selected="false" aria-controls="pFile" id="tFile" type="button">APK &amp; File</button>
-    <button role="tab" aria-selected="false" aria-controls="pRec" id="tRec" type="button">Rekaman<span class="recdot" id="recDot" hidden></span></button>
-    <button role="tab" aria-selected="false" aria-controls="pLog" id="tLog" type="button">Log</button>
-  </div>
-
-  <div class="pane" id="pCmd" role="tabpanel" aria-labelledby="tCmd">
+<aside class="p side" aria-label="Kategori fitur">
+  <nav class="catnav" role="tablist" aria-label="Pilih kategori fitur">
+    <button role="tab" aria-selected="true" aria-controls="pComments" id="tComments" type="button">Komentar TikTok</button>
+    <button role="tab" aria-selected="false" aria-controls="pNavigation" id="tNavigation" type="button">Pindah LIVE/VT</button>
+    <button role="tab" aria-selected="false" aria-controls="pScroll" id="tScroll" type="button">Scroll</button>
+    <button role="tab" aria-selected="false" aria-controls="pActions" id="tActions" type="button">Aksi HP</button>
+    <button role="tab" aria-selected="false" aria-controls="pFiles" id="tFiles" type="button">APK &amp; File</button>
+    <button role="tab" aria-selected="false" aria-controls="pRecordings" id="tRecordings" type="button">Rekaman<span class="recdot" id="recDot" hidden></span></button>
+    <button role="tab" aria-selected="false" aria-controls="pLogs" id="tLogs" type="button">Log</button>
+  </nav>
+  <div class="catbody">
     <div class="target" id="tgt1">Belum ada HP dipilih. Centang HP di dinding layar.</div>
-    <div>
+    <section class="cat-panel" id="pComments" role="tabpanel" aria-labelledby="tComments" tabindex="0">
+      <h2 class="cat-title">Komentar TikTok</h2>
+    </section>
+    <section class="cat-panel" id="pNavigation" role="tabpanel" aria-labelledby="tNavigation" tabindex="0" hidden>
+      <h2 class="cat-title">Pindah LIVE/VT</h2>
+    </section>
+    <section class="cat-panel" id="pScroll" role="tabpanel" aria-labelledby="tScroll" tabindex="0" hidden>
+      <h2 class="cat-title">Scroll</h2>
+    </section>
+    <section class="cat-panel" id="pActions" role="tabpanel" aria-labelledby="tActions" tabindex="0" hidden>
+      <h2 class="cat-title">Aksi HP</h2>
+    </section>
+    <section class="cat-panel" id="pFiles" role="tabpanel" aria-labelledby="tFiles" tabindex="0" hidden>
+      <h2 class="cat-title">APK &amp; File</h2>
+    </section>
+    <section class="cat-panel" id="pRecordings" role="tabpanel" aria-labelledby="tRecordings" tabindex="0" hidden>
+      <h2 class="cat-title">Rekaman</h2>
+    </section>
+    <section class="cat-panel" id="pLogs" role="tabpanel" aria-labelledby="tLogs" tabindex="0" hidden>
+      <h2 class="cat-title">Log</h2>
+    </section>
+  </div>
+</aside>
+
+<div class="category-source" id="categorySource" aria-hidden="true">
+  <div hidden>
+    <button id="tCmd" type="button"></button><button id="tFile" type="button"></button>
+    <button id="tRec" type="button"></button><button id="tLog" type="button"></button>
+  </div>
+  <div class="pane" id="pCmd" role="tabpanel" aria-labelledby="tCmd">
+    <div id="textAction">
       <label class="k" for="txt">Ketik teks ke HP terpilih</label>
       <div class="row"><input id="txt" autocomplete="off" placeholder="Teks yang mau diketik"><button class="btn" id="txtGo" type="button">Kirim</button></div>
     </div>
-    <div>
+    <div id="keyAction">
       <div class="k">Tombol cepat</div>
       <div class="chips" id="keys"></div>
     </div>
@@ -285,15 +325,15 @@ label.k{font-size:13px;color:var(--mut);display:block;margin:0 0 6px}
       <div class="row"><button class="btn pri" id="aStart" type="button">Mulai di HP terpilih</button><button class="btn warn" id="aStop" type="button">Hentikan semua</button></div>
       <p class="hint" id="aStat" aria-live="polite">Belum berjalan.</p>
     </div>
-    <div>
+    <div id="awakeAction">
       <label class="sync" for="awake" title="Dipasang otomatis ke setiap HP yang tersambung"><input type="checkbox" id="awake" checked>Layar HP selalu hidup (tidak terkunci sendiri)</label>
       <p class="hint" style="margin-top:6px">Berlaku untuk semua HP, juga setelah kabel dicabut. Hilangkan centang (saat HP tersambung) untuk mengembalikannya. HP yang memakai PIN, pola, atau kata sandi tetap harus dibuka sekali setelah restart atau dikunci manual.</p>
     </div>
-    <div>
+    <div id="presetAction">
       <div class="k">Aksi siap pakai</div>
       <div class="chips" id="presets"></div>
     </div>
-    <div>
+    <div id="adbAction">
       <label class="k" for="cmd">Perintah ADB shell</label>
       <textarea id="cmd" rows="3" placeholder="contoh: settings get system screen_brightness"></textarea>
       <div class="row" style="margin-top:8px"><button class="btn pri" id="cmdGo" type="button">Jalankan di HP terpilih</button></div>
@@ -340,7 +380,7 @@ label.k{font-size:13px;color:var(--mut);display:block;margin:0 0 6px}
     <div class="row"><button class="btn" id="logClear" type="button">Bersihkan log</button></div>
     <div class="log" id="log"></div>
   </div>
-</aside>
+</div>
 </div>
 
 <style>
@@ -699,7 +739,25 @@ function liveInit(){
   let on=(i,b,f)=>{h(b).addEventListener("click",f);h(i).addEventListener("keydown",e=>{e.key==="Enter"&&!e.isComposing&&f()})};
   on("lvTxt","lvGo",()=>lvJob?say("Masih mengirim. Tunggu selesai atau klik Hentikan."):liveRun(liveTargets(),h("lvTxt"),say));h("lvStop").addEventListener("click",()=>{lvJob&&(lvJob.stop=!0,say("Menghentikan\u2026"))});
   try{let v=JSON.parse(localStorage.getItem("dp.lvdelay")||"null");Array.isArray(v)&&(h("lvMin").value=v[0],h("lvMax").value=v[1])}catch{}on("fvLvTxt","fvLvGo",()=>liveRun(Ce?[Ce]:[],h("fvLvTxt"),fvSay));on("lvNew","lvAdd",add);
-  navInit();draw();liveRows()}
+  categoryInit();navInit();draw();liveRows()}
+function categoryInit(){
+  let move=(id,panel)=>{let node=h(id);node&&panel.append(node)};
+  move("lvBox",h("pComments"));
+  move("navBox",h("pNavigation"));
+  move("manBox",h("pScroll"));move("autoBox",h("pScroll"));
+  for(let id of["textAction","keyAction","awakeAction","presetAction","adbAction","res"])move(id,h("pActions"));
+  for(let[from,to]of[["pFile","pFiles"],["pRec","pRecordings"],["pLog","pLogs"]]){
+    let source=h(from),panel=h(to);while(source?.firstChild)panel.append(source.firstChild)
+  }
+  let tabs=[...document.querySelectorAll(".catnav [role=tab]")];
+  let activate=(tab,focus)=>{for(let item of tabs){let selected=item===tab;item.setAttribute("aria-selected",String(selected));h(item.getAttribute("aria-controls")).hidden=!selected}focus&&tab.focus()};
+  for(let tab of tabs)tab.addEventListener("click",()=>activate(tab,!1));
+  h("tComments").parentElement.addEventListener("keydown",event=>{
+    let index=tabs.indexOf(event.target);if(index<0)return;
+    let next={ArrowDown:(index+1)%tabs.length,ArrowRight:(index+1)%tabs.length,ArrowUp:(index+tabs.length-1)%tabs.length,ArrowLeft:(index+tabs.length-1)%tabs.length,Home:0,End:tabs.length-1}[event.key];
+    if(next!==undefined){event.preventDefault();activate(tabs[next],!0)}
+  })
+}
 /* Scroll manual: arah = arah jari (up = isi turun / video berikutnya). Satu HP hanya satu geseran dalam satu waktu. */
 async function swipeLock(t,f){if(t.swiping)return!1;t.swiping=!0;try{return await f()}finally{t.swiping=!1}}
 var MLEN={full:[.75,.27,0],half:[.68,.34,220],small:[.56,.42,220]};
