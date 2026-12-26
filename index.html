@@ -280,7 +280,7 @@ label.k{font-size:13px;color:var(--mut);display:block;margin:0 0 6px}
     </div>
     <div class="auto" id="navBox">
       <div class="autoh"><span class="k" style="margin:0">Pindah LIVE / VT</span></div>
-      <p class="hint">Berlaku serentak di semua HP yang dicentang, tanpa menutup TikTok. Ke LIVE mengetuk tombol LIVE di kiri atas beranda. Ke VT menekan Kembali.</p>
+      <p class="hint">Berlaku serentak di semua HP yang dicentang dan pastikan TikTok terbuka. Ke LIVE membuka tab LIVE dari beranda; Ke VT membuka tab Untuk Anda (FYP).</p>
       <div class="row"><button class="btn pri" id="navGoLive" type="button">Ke LIVE</button><button class="btn" id="navGoVt" type="button">Ke VT</button></div>
       <p class="hint" id="navStat" aria-live="polite"></p>
     </div>
@@ -665,11 +665,26 @@ async function liveRun(list,el,say){
     say(`${send?"Selesai":"Diketik"} di ${ok} dari ${n} HP.\n`+
       res.map((r,i)=>`${list[i].name}: ${r.ok?r.m:"gagal — "+r.m}`).join("\n"))
   }finally{lvJob=void 0;h("lvGo").disabled=!1}}
-/* Pindah LIVE / VT lewat tombol di aplikasi. Tidak mengetuk atau menekan apa pun kalau TikTok tidak sedang di depan. */
+/* Pindah LIVE / VT melalui tab navigasi TikTok. */
 async function navScreen(t){
   let r=await tmo(fc(t,"dumpsys activity activities 2>/dev/null | grep -E 'ResumedActivity' | head -1; echo ---; dumpsys window | grep -E 'type=(statusBars|ITYPE_STATUS_BAR) .*frame=' | head -1"),1e4,"HP tidak merespons"),
     [act,bar=""]=r.split("---"),m=bar.match(/frame=\[\d+,\d+\]\[\d+,(\d+)\]/);
-  return{tt:/com\.zhiliaoapp\.musically|com\.ss\.android\.ugc\.trill/.test(act),name:(act.match(/\/([\w.$]+)/)||[])[1]||"tidak dikenal",top:m?+m[1]:0}}
+  return{tt:/com\.zhiliaoapp\.musically(?:\.go)?|com\.ss\.android\.ugc\.trill/.test(act),name:(act.match(/\/([\w.$]+)/)||[])[1]||"tidak dikenal",top:m?+m[1]:0}}
+function navLabel(n){return`${n.text} ${n.desc}`.trim()}
+async function navHomeTap(t,i){
+  let nodes=await Rr(t).catch(()=>null),
+    home=nodes&&nodes.find(n=>n.y>i.H*.78&&n.x<i.W*.3&&/\b(home|beranda)\b/i.test(navLabel(n))),
+    point=home?{x:home.x,y:home.y}:{x:Math.round(i.W*.1),y:Math.round(i.nav-28*i.dp)};
+  await en(t,point);await We(1200);
+  return(await navScreen(t)).tt?"":"TikTok tidak kembali ke Beranda setelah tab Home diketuk."}
+async function navForYouTap(t){
+  let i=await liveInfo(t),nodes=await Rr(t).catch(()=>null),
+    feed=nodes&&nodes.find(n=>n.y<i.H*.3&&/\b(for you|untuk anda|untukmu|saran|rekomendasi)\b/i.test(navLabel(n))),
+    sc=await navScreen(t);
+  if(!sc.tt)return"TikTok tidak lagi berada di depan saat memilih Untuk Anda.";
+  await en(t,feed?{x:feed.x,y:feed.y}:{x:Math.round(i.W*.64),y:Math.round((sc.top||24*i.dp)+28*i.dp)});await We(1200);
+  sc=await navScreen(t);if(!sc.tt)return"TikTok tidak lagi berada di depan setelah memilih Untuk Anda.";
+  return(await liveInfo(t)).live?"Layar masih berada di LIVE setelah memilih Untuk Anda.":""}
 async function navLiveTap(t,i,sc){
   /* dibaca dari layar dulu; video yang terus bergerak bisa membuat pembacaan gagal, lalu pakai posisi pojok kiri atas */
   let n=await tmo(Rr(t),12e3,"layar tidak terbaca").catch(()=>null),
@@ -679,20 +694,24 @@ async function navOne(t,toLive){
   if(Ir.has(t.serial))return"masih memproses komentar.";
   Ir.add(t.serial);
   try{
+    ao(t,!1);
     let sc=await navScreen(t);
-    if(!sc.tt)return"TikTok tidak sedang terbuka.";
+    if(!sc.tt)return"TikTok tidak sedang terbuka. Buka TikTok dulu di HP ini.";
     let i=await liveInfo(t);
     if(toLive){
-      ao(t,!1); /* scroll otomatis akan memindahkan LIVE, jadi dihentikan dulu */
+      if(i.live)return"";
+      let m=await navHomeTap(t,i);if(m)return m;
+      sc=await navScreen(t);i=await liveInfo(t);
       if(i.live)return"";
       await navLiveTap(t,i,sc);
-      for(let k=0;k<6;k++){await We(1e3);if((await liveInfo(t)).live)return""}
+      for(let k=0;k<8;k++){await We(1e3);if((await liveInfo(t)).live)return""}
       return`tombol LIVE sudah diketuk, tapi layar LIVE belum terdeteksi (layar: ${(await navScreen(t)).name}).`}
-    /* Kembali pertama bisa hanya menutup keyboard atau jendela, jadi diulang selama masih di LIVE */
-    for(let k=0;k<3;k++){
-      await fc(t,"input keyevent 4");await We(1200);
-      if(!(await liveInfo(t)).live)return""}
-    return"masih di LIVE."}
+    /* Keluar dari LIVE dahulu, lalu pilih tab Home dan Untuk Anda secara eksplisit. */
+    for(let k=0;i.live&&k<5;k++){
+      await fc(t,"input keyevent 4");await We(1000);i=await liveInfo(t)}
+    if(i.live)return"masih di LIVE setelah menekan Kembali.";
+    let m=await navHomeTap(t,i);if(m)return m;
+    return await navForYouTap(t)}
   catch(d){return`gagal (${De(d)})`}
   finally{Ir.delete(t.serial)}}
 async function navRun(toLive){
