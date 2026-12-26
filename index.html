@@ -184,11 +184,20 @@ label.k{font-size:13px;color:var(--mut);display:block;margin:0 0 6px}
 .catnav button:hover{background:rgba(139,92,246,.12);color:#fff}
 .catnav button[aria-selected=true]{background:linear-gradient(135deg,rgba(139,92,246,.45),rgba(59,130,246,.35));color:#fff;border-color:rgba(167,139,250,.6)}
 .catbody{min-width:0;min-height:0;overflow:auto;border-left:1px solid var(--line)}
-.cat-panel{padding:12px;display:flex;flex-direction:column;gap:14px}
+.cat-panel{padding:9px;display:flex;flex-direction:column;gap:10px;font-size:12px}
 .cat-panel[hidden]{display:none}
-.cat-panel>.auto{flex:none}
-.cat-title{margin:0 0 2px;color:var(--hi);font:600 16px 'Space Grotesk',Inter,sans-serif}
-@media(max-width:560px){.side{grid-template-columns:98px minmax(0,1fr);gap:6px;padding:6px}.catnav{gap:4px}.catnav button{padding:6px 5px;font-size:10.5px}.catbody{max-height:75vh}.cat-panel{padding:9px;gap:11px}}
+.cat-panel>.auto{flex:none;padding:9px;gap:8px}
+.cat-panel .btn{min-height:36px;padding:0 10px;border-radius:8px;font-size:12px}
+.cat-panel input:not([type=checkbox]),.cat-panel select{min-height:36px;padding:7px 9px;font-size:12px}
+.cat-panel textarea{min-height:72px;padding:8px 9px;font-size:12px}
+.cat-panel .sync{min-height:34px;padding:0 8px;font-size:12px}
+.cat-panel .hint{font-size:12px}
+.cat-panel .chips button{min-height:34px;padding:0 10px;font-size:12px}
+.cat-panel .row{gap:6px}
+.cat-title{margin:0 0 2px;color:var(--hi);font:600 15px 'Space Grotesk',Inter,sans-serif}
+.catbody>.target{padding:6px 9px;font-size:12px}
+.coffee-qr{display:block;width:min(100%,360px);height:auto;margin:0 auto;border:1px solid var(--line);border-radius:10px}
+@media(max-width:560px){.side{grid-template-columns:98px minmax(0,1fr);gap:6px;padding:6px}.catnav{gap:4px}.catnav button{padding:6px 5px;font-size:10.5px}.catbody{max-height:75vh}.cat-panel{padding:8px;gap:9px}}
 .ttbtn{border-color:rgba(37,244,238,.4);background:rgba(255,255,255,.035)}
 .ttbtn:hover{border-color:rgba(37,244,238,.8);color:#fff}
 .category-source{display:none!important}
@@ -222,6 +231,7 @@ label.k{font-size:13px;color:var(--mut);display:block;margin:0 0 6px}
     <button role="tab" aria-selected="false" aria-controls="pFiles" id="tFiles" type="button">APK &amp; File</button>
     <button role="tab" aria-selected="false" aria-controls="pRecordings" id="tRecordings" type="button">Rekaman<span class="recdot" id="recDot" hidden></span></button>
     <button role="tab" aria-selected="false" aria-controls="pLogs" id="tLogs" type="button">Log</button>
+    <button role="tab" aria-selected="false" aria-controls="pCoffee" id="tCoffee" type="button">Kopi 1 gelas</button>
   </nav>
   <div class="catbody">
     <div class="target" id="tgt1">Belum ada HP dipilih. Centang HP di dinding layar.</div>
@@ -245,6 +255,11 @@ label.k{font-size:13px;color:var(--mut);display:block;margin:0 0 6px}
     </section>
     <section class="cat-panel" id="pLogs" role="tabpanel" aria-labelledby="tLogs" tabindex="0" hidden>
       <h2 class="cat-title">Log</h2>
+    </section>
+    <section class="cat-panel" id="pCoffee" role="tabpanel" aria-labelledby="tCoffee" tabindex="0" hidden>
+      <h2 class="cat-title">Kopi 1 gelas</h2>
+      <p class="hint">Dukungan untuk pengembang membantu menjaga website ini tetap gratis.</p>
+      <img class="coffee-qr" src="assets/qris-kopi.jpg" alt="Kode QRIS untuk donasi satu gelas kopi kepada pengembang">
     </section>
   </div>
 </aside>
