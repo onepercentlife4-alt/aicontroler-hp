@@ -62,6 +62,7 @@ label.k{font-size:13px;color:var(--mut);display:block;margin:0 0 6px}
   </div>
   <div class="acts">
     <button class="btn pri" id="add" type="button"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 5v14M5 12h14"/></svg>Tambah HP</button>
+    <button class="btn ttbtn" id="openTikTok" type="button"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24"><path fill="#25F4EE" d="M15 3h3c.4 2.1 1.7 3.5 4 4v3c-1.5 0-2.9-.5-4-1.3V17a5 5 0 1 1-5-5h1v3h-1a2 2 0 1 0 2 2V3Z"/><path fill="#FE2C55" d="M14 4h3c.5 2 1.8 3.4 4 3.9v2.8c-1.4-.1-2.8-.6-4-1.4V17a5 5 0 1 1-5-5h1v3h-1a2 2 0 1 0 2 2V4Z"/><path fill="#fff" d="M15 3h2v2.1c.7 1.2 1.7 2 3 2.5v2.2c-1.1-.2-2.1-.6-3-1.2V17a5 5 0 1 1-5-5h1v2.5h-1a2.5 2.5 0 1 0 2.5 2.5V3Z"/></svg>Buka TikTok</button>
     <button class="btn" id="reconnect" type="button">Sambungkan semua</button>
     <select id="qual" aria-label="Kualitas layar">
       <option value="hemat">Hemat (480p, 20fps)</option>
@@ -96,7 +97,7 @@ label.k{font-size:13px;color:var(--mut);display:block;margin:0 0 6px}
 <div class="p syncbar" id="syncBar" hidden aria-live="polite"></div>
 
 <style>
-.main{display:grid;grid-template-columns:minmax(0,1fr) 520px;gap:14px;align-items:start}
+.main{display:grid;grid-template-columns:minmax(0,1fr) 420px;gap:14px;align-items:start}
 @media(max-width:1150px){.main{grid-template-columns:minmax(0,1fr)}}
 .wall{padding:14px}
 .wallbar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-bottom:12px}
@@ -176,10 +177,10 @@ label.k{font-size:13px;color:var(--mut);display:block;margin:0 0 6px}
 </section>
 
 <style>
-.side{padding:8px;display:grid;grid-template-columns:144px minmax(0,1fr);gap:10px;position:sticky;top:12px;max-height:calc(100vh - 24px);min-height:420px}
+.side{padding:7px;display:grid;grid-template-columns:112px minmax(0,1fr);gap:8px;position:sticky;top:12px;max-height:calc(100vh - 24px);min-height:380px}
 @media(max-width:1150px){.side{position:static;max-height:none}}
-.catnav{display:flex;flex-direction:column;gap:5px;padding:2px}
-.catnav button{min-height:44px;padding:8px 10px;border:1px solid transparent;border-radius:10px;background:rgba(255,255,255,.025);color:#A5B4FC;font:600 12px/1.3 Inter,sans-serif;text-align:left;white-space:normal;cursor:pointer}
+.catnav{display:flex;flex-direction:column;gap:4px;padding:2px}
+.catnav button{min-height:38px;padding:6px 7px;border:1px solid transparent;border-radius:9px;background:rgba(255,255,255,.025);color:#A5B4FC;font:600 11px/1.25 Inter,sans-serif;text-align:left;white-space:normal;cursor:pointer}
 .catnav button:hover{background:rgba(139,92,246,.12);color:#fff}
 .catnav button[aria-selected=true]{background:linear-gradient(135deg,rgba(139,92,246,.45),rgba(59,130,246,.35));color:#fff;border-color:rgba(167,139,250,.6)}
 .catbody{min-width:0;min-height:0;overflow:auto;border-left:1px solid var(--line)}
@@ -187,7 +188,9 @@ label.k{font-size:13px;color:var(--mut);display:block;margin:0 0 6px}
 .cat-panel[hidden]{display:none}
 .cat-panel>.auto{flex:none}
 .cat-title{margin:0 0 2px;color:var(--hi);font:600 16px 'Space Grotesk',Inter,sans-serif}
-@media(max-width:560px){.side{grid-template-columns:104px minmax(0,1fr);gap:6px;padding:6px}.catnav{gap:4px}.catnav button{padding:7px 6px;font-size:11px}.catbody{max-height:75vh}.cat-panel{padding:9px;gap:11px}}
+@media(max-width:560px){.side{grid-template-columns:98px minmax(0,1fr);gap:6px;padding:6px}.catnav{gap:4px}.catnav button{padding:6px 5px;font-size:10.5px}.catbody{max-height:75vh}.cat-panel{padding:9px;gap:11px}}
+.ttbtn{border-color:rgba(37,244,238,.4);background:rgba(255,255,255,.035)}
+.ttbtn:hover{border-color:rgba(37,244,238,.8);color:#fff}
 .category-source{display:none!important}
 .recdot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#F43F5E;margin-left:6px;vertical-align:middle;animation:blink 1s infinite}
 .recbar{display:flex;align-items:center;gap:10px;padding:12px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.03);font-size:14px}.recbar.on{border-color:rgba(244,63,94,.6);background:rgba(244,63,94,.08);color:#FFE4E6}
@@ -224,7 +227,6 @@ label.k{font-size:13px;color:var(--mut);display:block;margin:0 0 6px}
     <div class="target" id="tgt1">Belum ada HP dipilih. Centang HP di dinding layar.</div>
     <section class="cat-panel" id="pComments" role="tabpanel" aria-labelledby="tComments" tabindex="0">
       <h2 class="cat-title">Komentar TikTok</h2>
-      <div class="row"><button class="btn pri" id="openTikTok" type="button">Buka TikTok</button></div>
     </section>
     <section class="cat-panel" id="pNavigation" role="tabpanel" aria-labelledby="tNavigation" tabindex="0" hidden>
       <h2 class="cat-title">Pindah LIVE/VT</h2>
