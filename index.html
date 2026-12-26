@@ -220,7 +220,7 @@ label.k{font-size:13px;color:var(--mut);display:block;margin:0 0 6px}
       <div class="k">Tombol cepat</div>
       <div class="chips" id="keys"></div>
     </div>
-    <div class="auto qc" id="qcBox">
+    <div class="auto qc" id="qcBox" hidden>
       <div class="autoh"><span class="k" style="margin:0">Komentar cepat</span><span class="apill" id="qcTarget">belum ada HP</span></div>
       <p class="hint">Sentuh layar HP yang videonya mau dikomentari, lalu klik salah satu template. Panel membuka kolom komentar, mengetik, lalu mengirim, hanya di HP itu.</p>
       <button class="btn sendtt" id="qcPost" type="button">➤ Kirim komentar di TikTok</button>
@@ -244,22 +244,21 @@ label.k{font-size:13px;color:var(--mut);display:block;margin:0 0 6px}
       <p class="hint" id="navStat" aria-live="polite"></p>
     </div>
     <div class="auto qc" id="lvBox">
-      <div class="autoh"><span class="k" style="margin:0">Komentar LIVE</span><span class="apill" id="lvTarget">belum ada HP</span></div>
-      <p class="hint">Khusus saat HP sedang menonton LIVE TikTok. Centang HP di dinding layar, lalu klik template untuk langsung mengirim, atau tulis komentar lalu Kirim. Komentar terkirim ke semua HP terpilih, atau pilih satu HP saja di bawah.</p>
-      <div class="lvp" id="lvPick" role="group" aria-label="HP pengirim"></div>
+      <div class="autoh"><span class="k" style="margin:0">Komentar LIVE &amp; video</span><span class="apill" id="lvTarget">belum ada HP</span></div>
+      <p class="hint">Kirim komentar yang sama ke semua HP terpilih. Panel mendeteksi LIVE atau video TikTok pada tiap HP, lalu mengirim sesuai konteksnya. HP yang gagal dilewati; hasil tiap HP ditampilkan di bawah.</p>
+      <div class="lvp" id="lvPick" role="group" aria-label="HP pengirim" hidden></div>
       <p class="hint" id="lvNone">Centang HP yang layarnya sudah hidup di dinding layar.</p>
-      <div class="row"><input id="lvTxt" maxlength="150" autocomplete="off" aria-label="Komentar LIVE" placeholder="Tulis komentar LIVE"></div>
-      <div class="k" style="margin:0">Template LIVE</div>
+      <div class="row"><input id="lvTxt" maxlength="150" autocomplete="off" aria-label="Komentar TikTok" placeholder="Tulis komentar TikTok"></div>
+      <div class="k" style="margin:0">Template komentar</div>
       <div class="qcl" id="lvList"></div>
-      <div class="row"><input id="lvNew" maxlength="150" autocomplete="off" aria-label="Template LIVE baru" placeholder="Tulis template LIVE baru"><button class="btn" id="lvAdd" type="button">Simpan</button></div>
-      <div class="a3" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+      <div class="row"><input id="lvNew" maxlength="150" autocomplete="off" aria-label="Template komentar baru" placeholder="Tulis template komentar baru"><button class="btn" id="lvAdd" type="button">Simpan</button></div>
+      <div class="a3" style="grid-template-columns:repeat(2,minmax(0,1fr))" hidden>
         <label>Jeda min (detik)<input type="number" id="lvMin" min="0" max="600" value="3" inputmode="numeric"></label>
         <label>Jeda maks (detik)<input type="number" id="lvMax" min="0" max="600" value="8" inputmode="numeric"></label>
       </div>
-      <p class="hint">Dikirim satu per satu. Setelah satu HP selesai, HP berikutnya menunggu jeda acak di antara Min dan Maks.</p>
-      <div class="row"><button class="btn pri" id="lvGo" type="button">Kirim</button><button class="btn warn" id="lvStop" type="button" disabled>Hentikan</button></div>
-      <p class="hint" id="lvStat" aria-live="polite">Belum ada komentar LIVE dikirim.</p>
-      <label class="sync" for="lvSend"><input type="checkbox" id="lvSend" checked>Langsung kirim</label>
+      <div class="row"><button class="btn pri" id="lvGo" type="button">Kirim ke HP terpilih</button><button class="btn warn" id="lvStop" type="button" disabled hidden>Hentikan</button></div>
+      <p class="hint" id="lvStat" aria-live="polite" style="white-space:pre-line">Belum ada komentar dikirim.</p>
+      <label class="sync" for="lvSend"><input type="checkbox" id="lvSend" checked>Kirim langsung</label>
     </div>
     <div class="auto" id="manBox">
       <div class="autoh"><span class="k" style="margin:0">Scroll manual</span></div>
@@ -577,8 +576,23 @@ async function liveOne(t,text,send){
   if(!t.adb||!t.client)return{ok:!1,m:"layar belum hidup. Tunggu sebentar lalu coba lagi."};
   if(Ir.has(t.serial))return{ok:!1,m:"masih memproses komentar sebelumnya."};
   Ir.add(t.serial);
-  try{let m=await liveComment(t,text,send);B(m?`komentar LIVE: ${m}`:`komentar LIVE terkirim: ${text}`,t);return{ok:!m||m===LVTYPED,m:m||`terkirim: "${text}"`}}
-  catch(d){B("komentar LIVE gagal: "+De(d),t);return{ok:!1,m:`gagal (${De(d)})`}}
+  try{
+    let i=await liveInfo(t),m,kind;
+    if(i.live){
+      m=await liveComment(t,text,send);
+      kind=m===LVTYPED?"diketik, belum dikirim":"LIVE";
+      if(m&&m!==LVTYPED)return{ok:!1,m};
+    }else{
+      let s=await navScreen(t);
+      if(!s.tt)return{ok:!1,m:"TikTok tidak sedang terbuka."};
+      m=await fd(t,text,send);
+      kind=!send&&m.startsWith("Komentar sudah diketik.")?"diketik, belum dikirim":"video";
+      if(m&&kind!=="diketik, belum dikirim")return{ok:!1,m};
+    }
+    B(`komentar ${kind}: ${text}`,t);
+    return{ok:!0,m:kind}
+  }
+  catch(d){B("komentar gagal: "+De(d),t);return{ok:!1,m:`gagal (${De(d)})`}}
   finally{Ir.delete(t.serial)}}
 var lvJob;
 function liveDelay(){
@@ -600,14 +614,16 @@ async function liveRun(list,el,say){
   let text=el.value.trim().slice(0,150);
   if(!text){say("Tulis komentarnya dulu, atau klik template.");el.focus();return}
   if(!list.length){say("Pilih HP pengirimnya dulu.");return}
-  let send=h("lvSend").checked,n=list.length;el.value="";
-  n===1&&say(`${list[0].name}: menulis di LIVE\u2026`);
-  let res=n===1?[await liveOne(list[0],text,send)]:await liveQueue(list,text,send,say);
-  /* teks hanya dikembalikan kalau semua gagal, supaya Kirim ulang tidak dobel di HP yang sudah berhasil */
-  !res.some(r=>r.ok)&&!el.value&&(el.value=text);
-  if(n===1){say(`${list[0].name}: ${res[0].m}`);return}
-  let bad=res.flatMap((r,i)=>r.ok?[]:[`${list[i].name}: ${r.m}`]),skip=list.slice(res.length).map(t=>t.name);
-  say(`${send?"Terkirim":"Diketik"} di ${res.length-bad.length} dari ${n} HP.`+(bad.length?" Gagal: "+bad.join(" \u00b7 "):"")+(skip.length?" Dihentikan, belum dikirim: "+skip.join(", "):""))}
+  if(lvJob){say("Komentar sedang diproses. Tunggu sampai selesai.");return}
+  let send=h("lvSend").checked,n=list.length;el.value="";lvJob={stop:!1};h("lvGo").disabled=!0;
+  try{
+    say(`Mendeteksi konteks dan mengirim ke ${n} HP\u2026`);
+    let res=await Promise.all(list.map(t=>liveOne(t,text,send)));
+    if(!res.some(r=>r.ok)&&!el.value)el.value=text;
+    let ok=res.filter(r=>r.ok).length;
+    say(`${send?"Selesai":"Diketik"} di ${ok} dari ${n} HP.\n`+
+      res.map((r,i)=>`${list[i].name}: ${r.ok?r.m:"gagal — "+r.m}`).join("\n"))
+  }finally{lvJob=void 0;h("lvGo").disabled=!1}}
 /* Pindah LIVE / VT lewat tombol di aplikasi. Tidak mengetuk atau menekan apa pun kalau TikTok tidak sedang di depan. */
 async function navScreen(t){
   let r=await tmo(fc(t,"dumpsys activity activities 2>/dev/null | grep -E 'ResumedActivity' | head -1; echo ---; dumpsys window | grep -E 'type=(statusBars|ITYPE_STATUS_BAR) .*frame=' | head -1"),1e4,"HP tidak merespons"),
@@ -650,7 +666,7 @@ function navInit(){
 var lvSel="";
 function liveTarget(){let t=te.get(lvSel);return t&&t.sel&&t.adb&&t.state!=="off"?t:void 0}
 /* lvSel kosong = semua HP terpilih. */
-function liveTargets(){if(!lvSel)return et();let t=liveTarget();return t?[t]:[]}
+function liveTargets(){return et()}
 function liveRows(){
   let l=et();
   /* HP yang sedang disentuh tidak mengubah pilihan. Kalau HP pilihan hilang, pengirim TIDAK otomatis melebar ke semua HP. */
@@ -662,8 +678,13 @@ function liveRows(){
   h("lvNone").hidden=l.length>0;h("lvTarget").textContent=!on?"belum ada HP":list.length>1?`kirim ke ${list.length} HP`:`kirim dari ${list[0].name}`;h("lvTarget").classList.toggle("on",on)}
 function liveInit(){
   let tpl=["Halo kak","Semangat live-nya kak","Salam kenal semuanya"];
-  try{let v=JSON.parse(localStorage.getItem("dp.lvtpl")||"null");Array.isArray(v)&&(tpl=v.filter(x=>typeof x=="string").slice(0,30))}catch{}
-  let say=m=>{h("lvStat").textContent=m},fvSay=m=>{h("fvLvStat").textContent=m},save=()=>{try{localStorage.setItem("dp.lvtpl",JSON.stringify(tpl))}catch{}};
+  try{
+    let read=k=>{let v=JSON.parse(localStorage.getItem(k)||"null");return Array.isArray(v)?v.filter(x=>typeof x=="string"):[]},
+      current=JSON.parse(localStorage.getItem("dp.comments")||"null"),
+      previous=[...read("dp.lvtpl"),...read("dp.tpl")];
+    tpl=(Array.isArray(current)?current:previous.length?previous:tpl).filter(x=>typeof x=="string").filter((x,n,a)=>a.indexOf(x)===n).slice(0,30)
+  }catch{}
+  let say=m=>{h("lvStat").textContent=m},fvSay=m=>{h("fvLvStat").textContent=m},save=()=>{try{localStorage.setItem("dp.comments",JSON.stringify(tpl))}catch{}};
   /* Sekali klik langsung kirim. Draf yang sedang diketik di kotak komentar tidak diubah. */
   let sendTpl=(inp,x)=>{let el={value:x,focus(){}};
     if(inp==="fvLvTxt")return liveRun(Ce?[Ce]:[],el,fvSay);

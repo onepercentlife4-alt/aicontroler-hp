@@ -6,6 +6,10 @@ Buka https://onepercentlife4-alt.github.io/aicontroler-hp/ di **Google Chrome** 
 2. Tutup program lain yang memakai ADB (scrcpy, Android Studio).
 3. Klik **Tambah HP**, pilih HP, ketuk **Izinkan** di HP.
 
+## Komentar TikTok
+
+Panel **Komentar LIVE & video** mengirim teks atau template yang sama ke semua HP terpilih. TikTok harus terbuka di tiap HP; panel mendeteksi apakah masing-masing sedang berada di LIVE atau video, lalu mencoba mengirim komentar di konteks tersebut. Aktifkan **Kirim langsung** untuk mengirim otomatis, atau matikan untuk mengetik komentar agar bisa diperiksa dan dikirim manual. Hasil dilaporkan per HP; perangkat yang gagal tidak menghentikan perangkat lain.
+
 ## HP sedang dipakai program lain
 
 Klik **Matikan ADB dan sambungkan lagi**. Pertama kali di tiap PC Windows, unduh dan jalankan `pasang-matikan-adb.cmd` dari panel. File itu mendaftarkan alamat `dieng-adb:` untuk akun Windows Anda (tanpa admin), yang hanya menjalankan `taskkill /F /IM adb.exe`.
