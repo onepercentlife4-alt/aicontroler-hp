@@ -248,7 +248,7 @@ label.k{font-size:13px;color:var(--mut);display:block;margin:0 0 6px}
       <div class="k">Tombol cepat</div>
       <div class="chips" id="keys"></div>
     </div>
-    <div class="auto qc" id="qcBox" hidden>
+    <div class="auto qc" id="qcBox">
       <div class="autoh"><span class="k" style="margin:0">Komentar cepat</span><span class="apill" id="qcTarget">belum ada HP</span></div>
       <p class="hint">Sentuh layar HP yang videonya mau dikomentari, lalu klik salah satu template. Panel membuka kolom komentar, mengetik, lalu mengirim, hanya di HP itu.</p>
       <button class="btn sendtt" id="qcPost" type="button">➤ Kirim komentar di TikTok</button>
@@ -267,26 +267,27 @@ label.k{font-size:13px;color:var(--mut);display:block;margin:0 0 6px}
     </div>
     <div class="auto" id="navBox">
       <div class="autoh"><span class="k" style="margin:0">Pindah LIVE / VT</span></div>
-      <p class="hint">Berlaku serentak di semua HP yang dicentang. Ke LIVE membuka LIVE; ke VT berpindah ke tab Untuk Anda (FYP) TikTok.</p>
+      <p class="hint">Berlaku serentak di semua HP yang dicentang, tanpa menutup TikTok. Ke LIVE mengetuk tombol LIVE di kiri atas beranda. Ke VT menekan Kembali.</p>
       <div class="row"><button class="btn pri" id="navGoLive" type="button">Ke LIVE</button><button class="btn" id="navGoVt" type="button">Ke VT</button></div>
       <p class="hint" id="navStat" aria-live="polite"></p>
     </div>
     <div class="auto qc" id="lvBox">
-      <div class="autoh"><span class="k" style="margin:0">Komentar LIVE &amp; video</span><span class="apill" id="lvTarget">belum ada HP</span></div>
-      <p class="hint">Kirim komentar yang sama ke semua HP terpilih. Panel mendeteksi LIVE atau video TikTok pada tiap HP, lalu mengirim sesuai konteksnya. HP yang gagal dilewati; hasil tiap HP ditampilkan di bawah.</p>
-      <div class="lvp" id="lvPick" role="group" aria-label="HP pengirim" hidden></div>
+      <div class="autoh"><span class="k" style="margin:0">Komentar LIVE</span><span class="apill" id="lvTarget">belum ada HP</span></div>
+      <p class="hint">Khusus saat HP sedang menonton LIVE TikTok. Centang HP di dinding layar, lalu klik template untuk langsung mengirim, atau tulis komentar lalu Kirim. Komentar terkirim ke semua HP terpilih, atau pilih satu HP saja di bawah.</p>
+      <div class="lvp" id="lvPick" role="group" aria-label="HP pengirim"></div>
       <p class="hint" id="lvNone">Centang HP yang layarnya sudah hidup di dinding layar.</p>
-      <div class="row"><input id="lvTxt" maxlength="150" autocomplete="off" aria-label="Komentar TikTok" placeholder="Tulis komentar TikTok"></div>
-      <div class="k" style="margin:0">Template komentar</div>
+      <div class="row"><input id="lvTxt" maxlength="150" autocomplete="off" aria-label="Komentar LIVE" placeholder="Tulis komentar LIVE"></div>
+      <div class="k" style="margin:0">Template LIVE</div>
       <div class="qcl" id="lvList"></div>
-      <div class="row"><input id="lvNew" maxlength="150" autocomplete="off" aria-label="Template komentar baru" placeholder="Tulis template komentar baru"><button class="btn" id="lvAdd" type="button">Simpan</button></div>
-      <div class="a3" style="grid-template-columns:repeat(2,minmax(0,1fr))" hidden>
+      <div class="row"><input id="lvNew" maxlength="150" autocomplete="off" aria-label="Template LIVE baru" placeholder="Tulis template LIVE baru"><button class="btn" id="lvAdd" type="button">Simpan</button></div>
+      <div class="a3" style="grid-template-columns:repeat(2,minmax(0,1fr))">
         <label>Jeda min (detik)<input type="number" id="lvMin" min="0" max="600" value="3" inputmode="numeric"></label>
         <label>Jeda maks (detik)<input type="number" id="lvMax" min="0" max="600" value="8" inputmode="numeric"></label>
       </div>
-      <div class="row"><button class="btn pri" id="lvGo" type="button">Kirim ke HP terpilih</button><button class="btn warn" id="lvStop" type="button" disabled hidden>Hentikan</button></div>
-      <p class="hint" id="lvStat" aria-live="polite" style="white-space:pre-line">Belum ada komentar dikirim.</p>
-      <label class="sync" for="lvSend"><input type="checkbox" id="lvSend" checked>Kirim langsung</label>
+      <p class="hint">Dikirim satu per satu. Setelah satu HP selesai, HP berikutnya menunggu jeda acak di antara Min dan Maks.</p>
+      <div class="row"><button class="btn pri" id="lvGo" type="button">Kirim</button><button class="btn warn" id="lvStop" type="button" disabled>Hentikan</button></div>
+      <p class="hint" id="lvStat" aria-live="polite">Belum ada komentar LIVE dikirim.</p>
+      <label class="sync" for="lvSend"><input type="checkbox" id="lvSend" checked>Langsung kirim</label>
     </div>
     <div class="auto" id="manBox">
       <div class="autoh"><span class="k" style="margin:0">Scroll manual</span></div>
@@ -604,23 +605,8 @@ async function liveOne(t,text,send){
   if(!t.adb||!t.client)return{ok:!1,m:"layar belum hidup. Tunggu sebentar lalu coba lagi."};
   if(Ir.has(t.serial))return{ok:!1,m:"masih memproses komentar sebelumnya."};
   Ir.add(t.serial);
-  try{
-    let i=await liveInfo(t),m,kind;
-    if(i.live){
-      m=await liveComment(t,text,send);
-      kind=m===LVTYPED?"diketik, belum dikirim":"LIVE";
-      if(m&&m!==LVTYPED)return{ok:!1,m};
-    }else{
-      let s=await navScreen(t);
-      if(!s.tt)return{ok:!1,m:"TikTok tidak sedang terbuka."};
-      m=await fd(t,text,send);
-      kind=!send&&m.startsWith("Komentar sudah diketik.")?"diketik, belum dikirim":"video";
-      if(m&&kind!=="diketik, belum dikirim")return{ok:!1,m};
-    }
-    B(`komentar ${kind}: ${text}`,t);
-    return{ok:!0,m:kind}
-  }
-  catch(d){B("komentar gagal: "+De(d),t);return{ok:!1,m:`gagal (${De(d)})`}}
+  try{let m=await liveComment(t,text,send);B(m?`komentar LIVE: ${m}`:`komentar LIVE terkirim: ${text}`,t);return{ok:!m||m===LVTYPED,m:m||`terkirim: "${text}"`}}
+  catch(d){B("komentar LIVE gagal: "+De(d),t);return{ok:!1,m:`gagal (${De(d)})`}}
   finally{Ir.delete(t.serial)}}
 var lvJob;
 function liveDelay(){
@@ -642,37 +628,19 @@ async function liveRun(list,el,say){
   let text=el.value.trim().slice(0,150);
   if(!text){say("Tulis komentarnya dulu, atau klik template.");el.focus();return}
   if(!list.length){say("Pilih HP pengirimnya dulu.");return}
-  if(lvJob){say("Komentar sedang diproses. Tunggu sampai selesai.");return}
-  let send=h("lvSend").checked,n=list.length;el.value="";lvJob={stop:!1};h("lvGo").disabled=!0;
-  try{
-    say(`Mendeteksi konteks dan mengirim ke ${n} HP\u2026`);
-    let res=await Promise.all(list.map(t=>liveOne(t,text,send)));
-    if(!res.some(r=>r.ok)&&!el.value)el.value=text;
-    let ok=res.filter(r=>r.ok).length;
-    say(`${send?"Selesai":"Diketik"} di ${ok} dari ${n} HP.\n`+
-      res.map((r,i)=>`${list[i].name}: ${r.ok?r.m:"gagal — "+r.m}`).join("\n"))
-  }finally{lvJob=void 0;h("lvGo").disabled=!1}}
+  let send=h("lvSend").checked,n=list.length;el.value="";
+  n===1&&say(`${list[0].name}: menulis di LIVE\u2026`);
+  let res=n===1?[await liveOne(list[0],text,send)]:await liveQueue(list,text,send,say);
+  /* teks hanya dikembalikan kalau semua gagal, supaya Kirim ulang tidak dobel di HP yang sudah berhasil */
+  !res.some(r=>r.ok)&&!el.value&&(el.value=text);
+  if(n===1){say(`${list[0].name}: ${res[0].m}`);return}
+  let bad=res.flatMap((r,i)=>r.ok?[]:[`${list[i].name}: ${r.m}`]),skip=list.slice(res.length).map(t=>t.name);
+  say(`${send?"Terkirim":"Diketik"} di ${res.length-bad.length} dari ${n} HP.`+(bad.length?" Gagal: "+bad.join(" \u00b7 "):"")+(skip.length?" Dihentikan, belum dikirim: "+skip.join(", "):""))}
 /* Pindah LIVE / VT lewat tombol di aplikasi. Tidak mengetuk atau menekan apa pun kalau TikTok tidak sedang di depan. */
 async function navScreen(t){
   let r=await tmo(fc(t,"dumpsys activity activities 2>/dev/null | grep -E 'ResumedActivity' | head -1; echo ---; dumpsys window | grep -E 'type=(statusBars|ITYPE_STATUS_BAR) .*frame=' | head -1"),1e4,"HP tidak merespons"),
     [act,bar=""]=r.split("---"),m=bar.match(/frame=\[\d+,\d+\]\[\d+,(\d+)\]/);
   return{tt:/com\.zhiliaoapp\.musically|com\.ss\.android\.ugc\.trill/.test(act),name:(act.match(/\/([\w.$]+)/)||[])[1]||"tidak dikenal",top:m?+m[1]:0}}
-async function navTapLabel(t,re,where){
-  let n=await Rr(t),i=await liveInfo(t),b=n&&n.find(e=>re.test(`${e.text} ${e.desc}`)&&where(e,i));
-  if(!b)return!1;
-  await en(t,{x:b.x,y:b.y});return!0}
-async function navHome(t,i){
-  let tapped=await navTapLabel(t,/\b(home|beranda)\b/i,e=>e.y>i.H*.65);
-  if(!tapped)await en(t,{x:Math.round(i.W*.1),y:Math.round(i.H-28*i.dp)});
-  await We(900)}
-async function navFyp(t,i){
-  let isFyp=/for you|untuk anda|fyp|\bvt\b/i;
-  if(await navTapLabel(t,isFyp,e=>e.y<i.H*.2))return!0;
-  await navHome(t,i);
-  if(await navTapLabel(t,isFyp,e=>e.y<i.H*.2))return!0;
-  let s=await navScreen(t);
-  await en(t,{x:Math.round(i.W*.66),y:Math.round((s.top||24*i.dp)+28*i.dp)});
-  return!1}
 async function navLiveTap(t,i,sc){
   /* dibaca dari layar dulu; video yang terus bergerak bisa membuat pembacaan gagal, lalu pakai posisi pojok kiri atas */
   let n=await tmo(Rr(t),12e3,"layar tidak terbaca").catch(()=>null),
@@ -688,19 +656,14 @@ async function navOne(t,toLive){
     if(toLive){
       ao(t,!1); /* scroll otomatis akan memindahkan LIVE, jadi dihentikan dulu */
       if(i.live)return"";
-      await navHome(t,i);
-      i=await liveInfo(t);
       await navLiveTap(t,i,sc);
       for(let k=0;k<6;k++){await We(1e3);if((await liveInfo(t)).live)return""}
       return`tombol LIVE sudah diketuk, tapi layar LIVE belum terdeteksi (layar: ${(await navScreen(t)).name}).`}
-    if(i.live){await fc(t,"input keyevent 4");await We(1200);i=await liveInfo(t);
-      if(i.live)return"TikTok belum keluar dari LIVE. Coba lagi setelah menutup panel atau keyboard di HP."}
-    await navFyp(t,i);
-    await We(1200);
-    let after=await liveInfo(t);
-    if(after.live)return"Berhasil mengetuk tab VT, tetapi layar masih terdeteksi sebagai LIVE.";
-    if(!(await navScreen(t)).tt)return"TikTok tertutup saat berpindah ke VT.";
-    return""}
+    /* Kembali pertama bisa hanya menutup keyboard atau jendela, jadi diulang selama masih di LIVE */
+    for(let k=0;k<3;k++){
+      await fc(t,"input keyevent 4");await We(1200);
+      if(!(await liveInfo(t)).live)return""}
+    return"masih di LIVE."}
   catch(d){return`gagal (${De(d)})`}
   finally{Ir.delete(t.serial)}}
 async function navRun(toLive){
@@ -715,7 +678,7 @@ function navInit(){
 var lvSel="";
 function liveTarget(){let t=te.get(lvSel);return t&&t.sel&&t.adb&&t.state!=="off"?t:void 0}
 /* lvSel kosong = semua HP terpilih. */
-function liveTargets(){return et()}
+function liveTargets(){if(!lvSel)return et();let t=liveTarget();return t?[t]:[]}
 function liveRows(){
   let l=et();
   /* HP yang sedang disentuh tidak mengubah pilihan. Kalau HP pilihan hilang, pengirim TIDAK otomatis melebar ke semua HP. */
@@ -727,13 +690,8 @@ function liveRows(){
   h("lvNone").hidden=l.length>0;h("lvTarget").textContent=!on?"belum ada HP":list.length>1?`kirim ke ${list.length} HP`:`kirim dari ${list[0].name}`;h("lvTarget").classList.toggle("on",on)}
 function liveInit(){
   let tpl=["Halo kak","Semangat live-nya kak","Salam kenal semuanya"];
-  try{
-    let read=k=>{let v=JSON.parse(localStorage.getItem(k)||"null");return Array.isArray(v)?v.filter(x=>typeof x=="string"):[]},
-      current=JSON.parse(localStorage.getItem("dp.comments")||"null"),
-      previous=[...read("dp.lvtpl"),...read("dp.tpl")];
-    tpl=(Array.isArray(current)?current:previous.length?previous:tpl).filter(x=>typeof x=="string").filter((x,n,a)=>a.indexOf(x)===n).slice(0,30)
-  }catch{}
-  let say=m=>{h("lvStat").textContent=m},fvSay=m=>{h("fvLvStat").textContent=m},save=()=>{try{localStorage.setItem("dp.comments",JSON.stringify(tpl))}catch{}};
+  try{let v=JSON.parse(localStorage.getItem("dp.lvtpl")||"null");Array.isArray(v)&&(tpl=v.filter(x=>typeof x=="string").slice(0,30))}catch{}
+  let say=m=>{h("lvStat").textContent=m},fvSay=m=>{h("fvLvStat").textContent=m},save=()=>{try{localStorage.setItem("dp.lvtpl",JSON.stringify(tpl))}catch{}};
   /* Sekali klik langsung kirim. Draf yang sedang diketik di kotak komentar tidak diubah. */
   let sendTpl=(inp,x)=>{let el={value:x,focus(){}};
     if(inp==="fvLvTxt")return liveRun(Ce?[Ce]:[],el,fvSay);
@@ -784,36 +742,24 @@ async function nn(t){if(!t.adb)return;let g=t.mgen+1;try{await nn0(t)}catch(d){t
 async function nn0(t){if(!t.adb)return;let e=++t.mgen;if(to(t),t.pk=0,t.pkDrawn=0,t.drawn=0,h("fvMsg").textContent=FVMSG,kt(t,"conn",t.hd?"Mempertajam layar\u2026":"Menyalakan layar\u2026"),Ce===t&&(h("fvMsg").hidden=!1),await tmo(Ut.pushServer(t.adb,new ie({start(d){d.enqueue(oc),d.close()}}),sc),START_MS,"HP tidak merespons saat menyiapkan layar"),e!==t.mgen||!t.adb)return;let r=pickQ(t),n=new Bi({video:!0,audio:!1,control:!0,videoCodec:"h264",maxSize:r.maxSize,videoBitRate:r.videoBitRate,maxFps:r.maxFps,stayAwake:h("awake").checked,powerOffOnClose:!1,clipboardAutosync:!0,captureOrientation:nd}),q=Ut.start(t.adb,sc,n),o=await tmo(q,START_MS,"server layar tidak menyala").catch(d=>{q.then(x=>x.close()).catch(()=>{});throw d});if(e!==t.mgen||!t.adb){o.close().catch(()=>{});return}t.client=o,o.output.pipeTo(new H({write(d){/error|exception/i.test(d)&&B(d,t)}})).catch(()=>{}),o.clipboard?.pipeTo(new H).catch(()=>{});let i=await tmo(o.videoStream,START_MS,"video tidak dimulai");if(e!==t.mgen)return;if(!i)throw new Error("Video tidak tersedia");let s=new Xi,draw0=s.draw.bind(s);s.draw=async v=>{await draw0(v);if(t.client!==o)return;t.drawnAt=Date.now(),t.pkDrawn=t.pk,t.drawn++===0&&(clearTimeout(t.wd),clearTimeout(t.wk),t.low>0&&B("layar pulih",t),kt(t,"live"),Ce===t&&(h("fvMsg").hidden=!0,wc(t)))};let c=s.canvas,a=new Wi({codec:i.metadata.codec,renderer:s,hardwareAcceleration:t.soft?"prefer-software":"no-preference"});t.decoder=a,t.canvas=c,t.w=i.width,t.h=i.height;let l=()=>{!t.w||!t.h||(t.scr.style.aspectRatio=`${t.w} / ${t.h}`,Ce===t&&h("fvScr").style.setProperty("--ar",`${t.w} / ${t.h}`))};l(),i.sizeChanged(({width:d,height:u})=>{t.w=d,t.h=u,l()}),a.sizeChanged(({width:d,height:u})=>{t.w=d,t.h=u,l()}),(Ce===t?h("fvScr"):t.scr).prepend(c),i.stream.pipeThrough(new TransformStream({transform(d,u){t.client===o&&t.pk++,u.enqueue(d)}})).pipeTo(a.writable).catch(d=>{t.client===o&&recover(t,"video berhenti: "+De(d))}),o.exited.then(()=>{t.client===o&&recover(t,"server layar berhenti")}).catch(()=>{}),t.wk=setTimeout(()=>{t.client===o&&!t.drawn&&(wake(t),o.controller?.resetVideo().catch(()=>{}))},WAKE_MS),t.wd=setTimeout(()=>{t.client===o&&!t.drawn&&recover(t,t.pk?"video masuk tapi tidak tampil":"HP tidak mengirim gambar")},FRAME_MS)}function to(t){clearTimeout(t.wd),clearTimeout(t.wk),clearTimeout(t.rt);let e=t.client,r=t.decoder;if(t.client=void 0,t.decoder=void 0,t.canvas?.remove(),t.canvas=void 0,e&&e.close().catch(()=>{}),r)try{r.dispose()}catch{}}async function cd(){if(Ht)try{let t=await Ht.requestDevice();t&&Nr(()=>Dr(t))}catch(t){B("batal: "+De(t))}}async function ld(){if(!Ht)return;let t=await Ht.getDevices();if(!t.length){B("Belum ada HP yang pernah diizinkan. Klik Tambah HP dulu.");return}for(let e of t)Nr(()=>Dr(e))}function mc(t,e){let r=!1,n,o=c=>{let a=e.getBoundingClientRect();if(!n.w||!n.h)return null;let l=Math.min(a.width/n.w,a.height/n.h),d=n.w*l,u=n.h*l,m=(c.clientX-a.left-(a.width-d)/2)/d,p=(c.clientY-a.top-(a.height-u)/2)/u;return{x:Math.min(1,Math.max(0,m)),y:Math.min(1,Math.max(0,p))}},i=(c,a)=>{let l=o(c);if(l){ur({k:"t",a,x:l.x,y:l.y});for(let d of Vt(n))!d.client?.controller||!d.w||d.client.controller.injectTouch({action:a,pointerId:J.Finger,pointerX:l.x*d.w,pointerY:l.y*d.h,videoWidth:d.w,videoHeight:d.h,pressure:a===qe.Up?0:1,actionButton:0,buttons:0}).catch(()=>{})}};e.addEventListener("pointerdown",c=>{let a=t();!a?.client||c.button!==0||(n=a,io(a),document.activeElement instanceof HTMLElement&&document.activeElement!==document.body&&document.activeElement.blur(),c.preventDefault(),r=!0,e.setPointerCapture(c.pointerId),i(c,qe.Down))}),e.addEventListener("pointermove",c=>{r&&i(c,qe.Move)});let s=c=>{r&&(r=!1,i(c,qe.Up))};e.addEventListener("pointerup",s),e.addEventListener("pointercancel",s),e.addEventListener("contextmenu",c=>{c.preventDefault();let a=t();a?.client&&Br(Vt(a),ee.AndroidBack)}),e.addEventListener("wheel",c=>{let a=t();if(!a?.client)return;n=a,c.preventDefault();let l=e.getBoundingClientRect();ur({k:"w",x:(c.clientX-l.left)/l.width,y:(c.clientY-l.top)/l.height,dy:Math.max(-1,Math.min(1,-c.deltaY/100))});for(let d of Vt(n))!d.client?.controller||!d.w||d.client.controller.injectScroll({pointerX:(c.clientX-l.left)/l.width*d.w,pointerY:(c.clientY-l.top)/l.height*d.h,videoWidth:d.w,videoHeight:d.h,scrollX:0,scrollY:Math.max(-1,Math.min(1,-c.deltaY/100)),buttons:0}).catch(()=>{})},{passive:!1})}function Br(t,e,r=!0){r&&ur({k:"k",code:e});for(let n of t){let o=n.client?.controller;o&&(async()=>{await o.injectKeyCode({action:jr.Down,keyCode:e,repeat:0,metaState:0}),await o.injectKeyCode({action:jr.Up,keyCode:e,repeat:0,metaState:0})})().catch(()=>{})}}function Mr(t,e,r=!0){if(e){r&&ur({k:"x",s:e});for(let n of t)(async()=>{try{let o=n.client?.controller;if(!o)throw new Error("layar belum hidup");await o.setClipboard({sequence:0n,paste:!0,content:e})}catch{let o=e.replace(/[^\x20-\x7e]/g,"").replace(/[\\'"`$&|;<>()*?#~]/g,"").replace(/ /g,"%s");if(!o||!n.adb){B("gagal ketik",n);return}await n.adb.subprocess.noneProtocol.spawnWaitText(`input text '${o}'`)}})().catch(o=>B("gagal ketik: "+De(o),n))}}var Ct=new Map;async function dd(t,e){let r=t.client?.controller;if(!r||!t.w||!t.h)return!1;let n=(.5+(Math.random()-.5)*.16)*t.w,o=(e==="up"?.72+Math.random()*.06:.28+Math.random()*.06)*t.h,i=(e==="up"?.25+Math.random()*.06:.75+Math.random()*.06)*t.h,s=8,c=(a,l)=>r.injectTouch({action:a,pointerId:J.Finger,pointerX:n,pointerY:l,videoWidth:t.w,videoHeight:t.h,pressure:a===qe.Up?0:1,actionButton:0,buttons:0});await c(qe.Down,o);for(let a=1;a<=s;a++)await We(22+Math.random()*12),await c(qe.Move,o+(i-o)*a/s);return await c(qe.Up,i),!0}async function so(t){let e=t.client?.controller;if(!e||!t.w||!t.h)return!1;let r=(.42+Math.random()*.16)*t.w,n=(.38+Math.random()*.16)*t.h,o=async(i,s)=>{let c={pointerId:J.Finger,pointerX:r+i,pointerY:n+s,videoWidth:t.w,videoHeight:t.h,actionButton:0,buttons:0};await e.injectTouch({...c,action:qe.Down,pressure:1}),await We(40+Math.random()*30),await e.injectTouch({...c,action:qe.Up,pressure:0})};return await o(0,0),await We(90+Math.random()*50),await o((Math.random()-.5)*6,(Math.random()-.5)*6),!0}function ro(t){let e=Ct.get(t.serial);t.ab.hidden=!e,t.bat.hidden=!!e,e&&(t.ab.textContent=`${e.dir==="up"?"\u2191":"\u2193"} ${e.count}${e.limit?"/"+e.limit:""}${e.likeP?` \u2665 ${e.likes}`:""}`,t.ab.title="Scroll otomatis berjalan")}function on(){let t=Ct.size,e=h("aPill");e.textContent=t?`jalan di ${t} HP`:"mati",e.classList.toggle("on",t>0),h("aStat").textContent=t?`Berjalan di ${t} HP. Total ${[...Ct.values()].reduce((r,n)=>r+n.count,0)} kali geser, ${[...Ct.values()].reduce((r,n)=>r+n.likes,0)} like.`:"Belum berjalan."}function hc(t,e){let r=(e.min+Math.random()*(e.max-e.min))*1e3;e.timer=setTimeout(async()=>{if(Ct.get(t.serial)!==e||te.get(t.serial)!==t||e.likeP&&Math.random()*100<e.likeP&&(await so(t).catch(()=>!1)&&(e.likes++,ro(t),on()),await We(900+Math.random()*900),Ct.get(t.serial)!==e))return;let n=await swipeLock(t,()=>dd(t,e.dir)).catch(()=>!1);if(Ct.get(t.serial)===e){if(n&&e.count++,ro(t),on(),e.limit&&e.count>=e.limit){ao(t,!0),B(`scroll otomatis selesai (${e.count} video, ${e.likes} like)`,t);return}hc(t,e)}},r)}function ud(t,e,r,n,o,i){for(let s of t){ao(s,!1);let c={count:0,limit:n,dir:o,min:e,max:r,likeP:i,likes:0};Ct.set(s.serial,c),ro(s),hc(s,c)}on()}function ao(t,e=!0){let r=Ct.get(t.serial);r&&(clearTimeout(r.timer),Ct.delete(t.serial),ro(t),on(),e||B(`scroll otomatis dihentikan setelah ${r.count} kali geser, ${r.likes} like`,t))}async function Rr(t){for(let e=0;e<2;e++){let r=await tmo(t.adb.subprocess.noneProtocol.spawnWaitText("timeout 10 uiautomator dump --compressed /sdcard/dp_ui.xml >/dev/null 2>&1; cat /sdcard/dp_ui.xml 2>/dev/null; rm -f /sdcard/dp_ui.xml"),13e3,"baca layar macet").catch(()=>""),n=r.indexOf("<hierarchy");if(n>=0)return[...new DOMParser().parseFromString(r.slice(n),"text/xml").getElementsByTagName("node")].map(i=>{let s=(i.getAttribute("bounds")||"").match(/\d+/g)?.map(Number)||[0,0,0,0];return{text:i.getAttribute("text")||"",desc:i.getAttribute("content-desc")||"",id:i.getAttribute("resource-id")||"",cls:i.getAttribute("class")||"",click:i.getAttribute("clickable")==="true",x1:s[0],y1:s[1],x2:s[2],y2:s[3],x:Math.round((s[0]+s[2])/2),y:Math.round((s[1]+s[3])/2)}});await We(700)}return null}var fc=(t,e)=>t.adb.subprocess.noneProtocol.spawnWaitText(e),en=(t,e)=>fc(t,`input tap ${e.x} ${e.y}`);var tn=t=>t.filter(e=>/EditText/.test(e.cls)).sort((e,r)=>r.y-e.y)[0],pd=t=>t.find(e=>e.y2>e.y1&&(/^\s*(add (a )?comment|tambah(kan)? komentar|tulis komentar)/i.test(e.text)||/^\s*(add (a )?comment|tambah(kan)? komentar|tulis komentar)/i.test(e.desc))),md=t=>t.find(e=>/comment|komentar|komen/i.test(e.desc)&&e.x2>e.x1);function gc(t,e){let r=i=>i!==e&&i.x>e.x&&i.y>e.y1-260&&i.y<e.y2+320,n=t.filter(i=>r(i)&&(/^(post|send|kirim|posting)$/i.test(i.text.trim())||/post|send|kirim/i.test(i.desc)||/send|post|publish|submit/i.test(i.id))).sort((i,s)=>s.x-i.x)[0];if(n)return n;let o=Math.max(...t.map(i=>i.x2));return t.filter(i=>r(i)&&i.click&&i.x>o*.78&&i.x2-i.x1<o*.25&&!/EditText/.test(i.cls)&&!/emoji|mention|@|image|photo|gambar|gif|mic|voice|suara|sticker|stiker/i.test(`${i.desc} ${i.text} ${i.id}`)).sort((i,s)=>s.x+s.y*.2-(i.x+i.y*.2))[0]}function hd(t){let e=n=>n[Math.floor(Math.random()*n.length)],r=t.trim().replace(/[.!]+$/,"");return Math.random()<.35&&(r=e(["kak, ","wah ","mantap, ","setuju, "])+r.charAt(0).toLowerCase()+r.slice(1)),r+e(["","","!"," \u{1F64F}"," \u{1F525}"," \u2728"," \u{1F44D}"," \u{1F60A}"])}var Ir=new Set;/* Komentar cepat (perbaikan 24 Des): video TikTok terus bergerak, jadi "baca layar" (uiautomator) sering gagal.
    Kalau gagal, tombol kirim diketuk dari posisi keyboard, sama seperti Komentar LIVE. */
 async function safeLive(t){try{return await liveInfo(t)}catch{return null}}
-function sendNode(nodes,field){
-  return nodes.filter(n=>n!==field&&n.x>field.x&&n.y>field.y1-260&&n.y<field.y2+320&&
-    (/^(post|send|kirim|posting)$/i.test(n.text.trim())||
-     /^(post|send|kirim|posting)( comment)?$/i.test(n.desc.trim())||
-     /(?:^|[_/.-])(post|send|submit)(?:$|[_/.-])/i.test(n.id)))
-    .sort((a,b)=>b.x-a.x)[0]}
 async function ttSend(t,typed){
-  let n=await Rr(t),s=n&&tn(n),i=await safeLive(t);
-  if(!i||!i.kb||!i.ime)return"Keyboard komentar tidak terbuka. Ketuk kolom komentar video di HP, lalu coba lagi.";
-  if(!s)return"Kolom komentar tidak terdeteksi. Buka kolom komentar video di HP, lalu coba lagi.";
-  let prefix=typed.slice(0,Math.min(12,typed.length)),before=s.text.trim();
-  if(before&&prefix&&!before.includes(prefix))return"Teks di kolom komentar tidak cocok dengan komentar yang akan dikirim. Periksa kolom di HP.";
-  let c=sendNode(n,s),y=s.y;
-  if(y>=i.ime||i.ime-y>200*i.dp)y=Math.round(i.ime-32*i.dp);
-  await en(t,c?{x:c.x,y:c.y}:{x:Math.round(i.W-26*i.dp),y});
-  await We(1300);
-  let j=await safeLive(t),after=await Rr(t),field=after&&tn(after),afterText=field?.text.trim()||"";
-  if(j&&!j.kb)return"";
-  if(before&&prefix&&!afterText.includes(prefix))return"";
-  if(afterText&&prefix&&!afterText.includes(prefix))return"";
-  return"Tombol kirim sudah ditekan, tetapi teks masih tampak di kolom komentar. Periksa HP sebelum mencoba lagi agar komentar tidak terkirim dua kali."}
+  let n=await Rr(t),s=n&&tn(n),c=n&&s?gc(n,s):void 0,tapped=!1;
+  if(c){await en(t,c);tapped=!0;await We(1300);
+    let a=await Rr(t),l=a&&tn(a);
+    if(a&&!(l&&typed&&l.text.includes(typed.slice(0,12))))return""}
+  let i=await safeLive(t);
+  if(!i||!i.kb||!i.ime){
+    if(tapped&&i&&!i.kb)return"";
+    return tapped?"Tombol kirim sudah diketuk, tapi komentar masih di kolom. Ketuk tombol kirim merah di HP, lalu klik Lewati \u2192.":"Tombol kirim tidak ditemukan karena keyboard di HP tertutup. Ketuk kolom komentar di HP, lalu klik \u27A4 Kirim komentar di TikTok."}
+  for(let up of[30,56]){
+    await en(t,{x:Math.round(i.W-26*i.dp),y:Math.round(i.ime-up*i.dp)});await We(1300);
+    let j=await safeLive(t);if(j&&!j.kb)return"";if(j&&j.ime)i=j}
+  return"Tombol kirim sudah ditekan, tapi keyboard di HP masih terbuka. Cek layar HP apakah komentarnya sudah muncul; kalau belum, ketuk tombol kirim merah di HP."}
 async function fd(t,e,r){
   let i0=await safeLive(t);
   if(i0&&i0.live)return LIVEMSG;
   let opened=!1;
-  if(i0&&i0.kb){
-    let n=await Rr(t),field=n&&tn(n),context=n&&n.some(x=>/comment|komentar|komen/i.test(`${x.text} ${x.desc} ${x.id}`));
-    if(!field||!context)return"Kolom komentar video tidak terdeteksi. Buka kolom komentar pada video, lalu coba lagi.";
-    await en(t,field);await We(300)
-  }else{
+  if(!(i0&&i0.kb)){
     let n=await Rr(t);
     if(!n&&i0){await en(t,{x:Math.round(i0.W/2),y:Math.round(i0.H*.42)});await We(800);n=await Rr(t)}
     if(!n)return"Layar TikTok tidak bisa dibaca. Ketuk kolom komentar di HP sampai keyboard muncul, lalu klik template lagi.";
