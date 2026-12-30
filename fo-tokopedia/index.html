@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#07111f">
+  <title>FO TOKOPEDIA · SADEAN INNOVATION</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root{color-scheme:dark;--bg:#07111f;--panel:#101d31;--line:#253752;--ink:#e8f0ff;--muted:#9aabc4;--cyan:#22d3ee;--blue:#168bff;--yellow:#facc15}
+    *{box-sizing:border-box}
+    body{margin:0;min-height:100vh;background:radial-gradient(900px 420px at 90% -10%,#15335b 0,transparent 68%),var(--bg);color:var(--ink);font:15px/1.55 Inter,system-ui,sans-serif}
+    main{width:min(1120px,100% - 32px);margin:0 auto;padding:28px 0 56px}
+    a{color:inherit}
+    a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+    .top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:28px}
+    .brand{font:700 13px "Space Grotesk",sans-serif;letter-spacing:.1em;text-decoration:none}
+    .back{color:var(--muted);font-size:13px;text-decoration:none}
+    h1,h2,p{margin-top:0}
+    h1{margin-bottom:8px;font:700 clamp(32px,6vw,48px)/1.1 "Space Grotesk",sans-serif}
+    .lead{max-width:720px;margin-bottom:22px;color:var(--muted)}
+    .notice{margin:20px 0;padding:14px 16px;border:1px solid #facc1566;border-radius:12px;background:#facc1510;color:#f7e6a6}
+    .layout{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(260px,.8fr);gap:16px;align-items:start}
+    .panel{padding:20px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(155deg,#13243aee,#0b1728ee)}
+    h2{margin-bottom:14px;font:600 18px "Space Grotesk",sans-serif}
+    label{display:block;margin:0 0 6px;color:var(--muted);font-size:13px}
+    input,select{width:100%;min-height:44px;padding:10px 12px;border:1px solid var(--line);border-radius:9px;background:#07111f;color:var(--ink);font:inherit}
+    input:disabled,select:disabled{opacity:.55}
+    .field{margin-bottom:14px}
+    .row{display:flex;flex-wrap:wrap;gap:10px}
+    .button{display:inline-flex;min-height:44px;align-items:center;justify-content:center;padding:0 14px;border:1px solid #22d3ee77;border-radius:9px;background:linear-gradient(120deg,#0877d8,#00a9c6);color:white;font:600 13px Inter,sans-serif;text-decoration:none}
+    .button.secondary{border-color:var(--line);background:#ffffff08}
+    .button.disabled{border-color:var(--line);background:#ffffff08;color:var(--muted);cursor:not-allowed}
+    .hint{margin:10px 0 0;color:var(--muted);font-size:12px}
+    .roadmap{display:grid;gap:10px;margin:0;padding:0;list-style:none}
+    .roadmap li{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:11px 0;border-bottom:1px solid var(--line);font-size:13px}
+    .roadmap li:last-child{border:0;padding-bottom:0}
+    .status{flex:none;color:var(--yellow);font-size:11px;font-weight:600}
+    .log-empty{padding:16px;border:1px dashed var(--line);border-radius:10px;color:var(--muted);font-size:13px}
+    @media(max-width:760px){.layout{grid-template-columns:1fr}.top{align-items:flex-start}}
+  </style>
+</head>
+<body>
+  <main>
+    <nav class="top" aria-label="Navigasi">
+      <a class="brand" href="../">SADEAN INNOVATION</a>
+      <a class="back" href="../">← Kembali ke pemilihan modul</a>
+    </nav>
+    <header>
+      <h1>FO TOKOPEDIA</h1>
+      <p class="lead">Kerangka modul terpisah untuk persiapan pengelolaan aktivitas belanja. Checkout dan pembayaran tidak akan dijalankan otomatis.</p>
+    </header>
+    <p class="notice" role="status"><strong>Integrasi belum aktif.</strong> Repository ini hanya berisi aplikasi web statis; belum ada API backend atau antarmuka Device Manager yang dapat dipakai modul ini. Halaman ini belum mengirim perintah ke HP atau Tokopedia.</p>
+    <div class="layout">
+      <section class="panel" aria-labelledby="workspace-title">
+        <h2 id="workspace-title">Ruang kerja</h2>
+        <div class="field">
+          <label for="device">Perangkat</label>
+          <select id="device" disabled>
+            <option>Integrasi Device Manager belum tersedia</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="store">Nama toko</label>
+          <input id="store" type="search" placeholder="Contoh: nama toko" disabled>
+        </div>
+        <div class="field">
+          <label for="product">Link produk</label>
+          <input id="product" type="url" placeholder="https://www.tokopedia.com/..." disabled>
+        </div>
+        <div class="row">
+          <a class="button" href="https://www.tokopedia.com/" target="_blank" rel="noopener noreferrer">Buka Tokopedia</a>
+          <button class="button disabled" type="button" disabled>Kumpulkan katalog</button>
+        </div>
+        <p class="hint">Pencarian toko/produk dan pemilihan satu atau seluruh HP akan tersedia setelah integrasi resmi disiapkan.</p>
+      </section>
+      <aside class="panel" aria-labelledby="features-title">
+        <h2 id="features-title">Rencana fitur</h2>
+        <ul class="roadmap">
+          <li><span>Pemilihan satu HP atau seluruh HP</span><span class="status">Kerangka</span></li>
+          <li><span>Katalog produk, harga, stok, dan variasi</span><span class="status">Kerangka</span></li>
+          <li><span>Persiapan keranjang dan verifikasi hasil</span><span class="status">Kerangka</span></li>
+          <li><span>Riwayat aktivitas dan status pekerjaan</span><span class="status">Kerangka</span></li>
+        </ul>
+      </aside>
+      <section class="panel" aria-labelledby="activity-title">
+        <h2 id="activity-title">Riwayat aktivitas</h2>
+        <p class="log-empty">Belum ada aktivitas. Pencatatan akan dimulai setelah integrasi modul tersedia.</p>
+      </section>
+      <section class="panel" aria-labelledby="approval-title">
+        <h2 id="approval-title">Persetujuan pengguna</h2>
+        <p class="hint">Tahap keranjang, checkout, dan pembayaran memerlukan persetujuan pengguna. Tidak ada tindakan belanja otomatis yang berjalan pada kerangka ini.</p>
+      </section>
+    </div>
+  </main>
+</body>
+</html>
